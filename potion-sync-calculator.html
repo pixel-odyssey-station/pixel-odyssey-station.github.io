@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Potion Sync Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: playful game-tool, crisp and quick to read mid-session
+IDEA: an alchemist's shelf: pick bottles, then read the moments every timer runs out together
+PICTURE: a stacked timeline, one bar per potion split into each potion drunk, with gold lines where they all line up
+COLOUR and TYPE: wine-dark ground, cork tan, gold sync lines, each potion's own liquid colour; Press Start 2P headings; VT323 for body and every number
+LAYOUT: picker, Calculate, big lowest sync point, timeline, counts table, then formula reference
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f7efe8,#22101b);--panel:light-dark(#fffaf5,#311827);--ink:light-dark(#2a1220,#f6e9ee);
+--mute:light-dark(#7a5a68,#c3a4b2);--line:light-dark(#e3d2c6,#4a2638);--cork:light-dark(#9c6634,#d9a46b);--gold:light-dark(#b88a00,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.4 "VT323",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-synthesis:none;font-weight:400;overflow-x:clip}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.35;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(20px,3.2vw,30px)}h2{font-size:clamp(15px,2vw,19px)}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.panel{background:var(--panel);border:3px solid var(--line);padding:clamp(14px,2.6vw,28px);box-shadow:6px 6px 0 var(--line)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button{font:inherit;font-weight:400;font-size:20px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--ink);background:var(--bg);border:3px solid var(--line);box-shadow:3px 3px 0 var(--line)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.groups{grid-template-columns:minmax(0,1fr)}}
+.grp h3{font-size:20px;margin:0 0 8px;color:var(--mute);font-weight:400}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;margin-bottom:6px;border:3px solid var(--line);background:var(--bg);cursor:pointer;user-select:none}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick .sw{flex:none;width:18px;height:18px;border:2px solid #0005}
+.pick .t{flex:1;line-height:1.2}.pick .b{color:var(--mute);font-size:18px;white-space:nowrap}
+.pick:has(input:checked){border-color:var(--c);box-shadow:inset 6px 0 0 var(--c)}
+.pick:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px;padding-top:18px;border-top:3px dashed var(--line)}
+.go .main{background:var(--gold);color:#1d0b14;border-color:var(--gold);font-size:22px;padding:0 26px;min-height:50px}
+.go label{display:flex;align-items:center;gap:8px}
+select{font:inherit;font-size:20px;color:var(--ink);background:var(--bg);border:3px solid var(--line);min-height:44px;padding:0 10px}
+.stale{color:var(--cork);font-weight:400}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 28px;align-items:end;margin-bottom:22px}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"VT323",ui-monospace,monospace;font-weight:400;font-size:clamp(60px,9vw,100px);line-height:.9;line-height:1.05;white-space:nowrap;color:var(--gold)}
+.big small{font-size:.3em;font-weight:400;color:var(--mute);margin-left:8px}
+.why{margin:0;color:var(--mute)}.why strong{color:var(--ink)}
+.next{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.next .sp{white-space:nowrap;font-size:19px;box-shadow:3px 3px 0 var(--line)}
+.next .sp[aria-pressed=true]{border-color:var(--gold);box-shadow:3px 3px 0 var(--gold)}
+.detail .box{max-width:560px}
+.fig{position:relative;margin:6px 0 22px}
+.fig svg{display:block;width:100%}
+.scroll{overflow-x:auto;border:3px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:19px}
+th,td{padding:8px 12px;border-bottom:2px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+thead th{color:var(--mute);font-weight:400;vertical-align:bottom}
+thead th b{display:block;color:var(--gold);font-size:21px}
+td.x{color:var(--cork);font-weight:400}
+.dot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid #0004}
+.empty{padding:22px;color:var(--mute);text-align:center;border:3px dashed var(--line)}
+.legend{font-size:18px;color:var(--mute);margin:8px 0 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:0 0 22px}
+.rule{background:var(--panel);border:3px solid var(--line);padding:16px}
+.rule h3{margin:0 0 6px;font-size:22px}.rule p{margin:0;color:var(--mute)}
+.rule .f{font-family:"Press Start 2P",monospace;font-size:12px;display:block;margin:10px 0;line-height:1.7;overflow-wrap:anywhere}
+td.fx{text-align:left;color:var(--mute)}
+:root{--glass:light-dark(#ffffff,#4a2638)}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:12px}.brand h1{margin:0}
+.logo{border:0;box-shadow:none;background:none;padding:0;min-height:0;line-height:0;flex:none}
+.logo:active{transform:translateY(2px);box-shadow:none}
+#logoLiq{transition:fill .3s steps(3)}
+.bub{animation:rise 2.4s steps(4) infinite;opacity:0}.b2{animation-delay:.8s}.b3{animation-delay:1.6s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-4px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bub{animation:none;opacity:.8}}
+#target{font:inherit;font-size:20px;color:var(--ink);background:var(--bg);border:3px solid var(--line);min-height:44px;padding:0 10px;width:130px}
+.hint{flex-basis:100%;font-size:18px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 18px}
+.opt{display:block;width:100%;text-align:left;padding:14px;font-weight:400;box-shadow:4px 4px 0 var(--line)}
+.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:4px 4px 0 var(--gold)}
+.opt span{display:block}
+.opt .k{color:var(--mute);font-size:18px;font-weight:400}
+.opt .v{font-family:"VT323",ui-monospace,monospace;font-weight:400;font-size:46px;line-height:1;color:var(--gold);margin:8px 0 6px;white-space:nowrap}
+.opt .d{font-size:19px;line-height:1.35}.opt .o{color:var(--cork);margin-top:4px}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:18px}
+.box{background:var(--panel);border:3px solid var(--line);padding:14px 16px}
+.box h3{margin:0 0 8px;font-size:21px}
+.box ul{margin:0;padding:0;list-style:none}
+.box li{padding:6px 0;border-bottom:2px solid var(--line);overflow:hidden}.box li:last-child{border:0}
+.box .n{float:right;font-weight:400;white-space:nowrap;margin-left:10px}
+.near{display:block;font-size:19px;color:var(--mute)}.near b{color:var(--ink);font-weight:400;text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="wrap">
+<div class="brand">
+ <button type="button" class="logo" id="logo" aria-label="Change potion colour" title="Click me">
+  <svg viewBox="0 0 14 16" width="56" height="64" shape-rendering="crispEdges" aria-hidden="true">
+   <g fill="var(--gold)"><rect x="12" y="0" width="1" height="3"/><rect x="11" y="1" width="3" height="1"/><rect x="0" y="3" width="1" height="1"/></g>
+   <rect x="4" y="0" width="4" height="2" fill="var(--cork)"/><rect x="5" y="0" width="1" height="2" fill="#fff" opacity=".35"/>
+   <g fill="var(--glass)"><rect x="5" y="3" width="2" height="2"/><rect x="4" y="5" width="4" height="1"/><rect x="3" y="6" width="6" height="1"/><rect x="2" y="7" width="8" height="1"/></g>
+   <g id="logoLiq" fill="#f2c230"><rect x="2" y="8" width="8" height="5"/><rect x="3" y="13" width="6" height="1"/></g>
+   <rect x="2" y="8" width="8" height="1" fill="#fff" opacity=".3"/>
+   <g fill="#fff"><rect class="bub" x="6" y="12" width="1" height="1"/><rect class="bub b2" x="4" y="11" width="1" height="1"/><rect class="bub b3" x="8" y="12" width="1" height="1"/></g>
+   <rect x="3" y="9" width="1" height="2" fill="#fff" opacity=".7"/>
+   <g fill="var(--ink)"><rect x="3" y="2" width="6" height="1"/><rect x="4" y="3" width="1" height="2"/><rect x="7" y="3" width="1" height="2"/>
+    <rect x="3" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/>
+    <rect x="1" y="7" width="1" height="6"/><rect x="10" y="7" width="1" height="6"/><rect x="2" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="3" y="14" width="6" height="1"/></g>
+  </svg>
+ </button>
+ <h1>Potion Sync</h1>
+</div>
+<p class="sub">Tick the potions you're running, then press Calculate. You'll see every step count where all of them run out together, lowest first. Add a step target to find the closest exact sync near it and which potions are throwing it off.</p>
+
+<div class="panel">
+ <div class="presets" id="presets"></div>
+ <div class="groups" id="groups"></div>
+ <div class="go">
+  <button type="button" class="main" id="calc">Calculate</button>
+  <label for="target">Step target <input id="target" type="number" inputmode="numeric" min="1" max="100000" placeholder="Optional"></label>
+  <label for="howMany">Show <select id="howMany"><option>3</option><option selected>5</option><option>10</option></select> sync points</label>
+  <span class="hint">Leave the target blank to find where every potion runs out at once.</span>
+  <span id="stale" class="stale" hidden>Selection changed: press Calculate</span>
+ </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="results"><div class="wrap" id="out"></div></section>
+
+</main>
+
+<script>
+{
+const COL={agility:'#3fc1e0',protection:'#6f8dff',endurance:'#ff8a3d',luck:'#f2c230',mining:'#c7783a',experience:'#8bd94a',rage:'#e5383b',blood:'#a3192b',pig:'#ff8fc8',love:'#e0479e'};
+const SHORT={agility:'Agility',protection:'Protect',endurance:'Endur',luck:'Luck',mining:'Mining',experience:'Exp',rage:'Rage',blood:'Blood',pig:'Pig Perf',love:'Love'};
+const TIER={Small:'S',Medium:'M',Large:'L',Special:''};
+const P=[
+['Agility Potion',10,10,'agility','Small'],['Protection Potion',10,10,'protection','Small'],['Endurance Potion',15,15,'endurance','Small'],['Potion of Luck',15,15,'luck','Small'],['Mining Potion',15,15,'mining','Small'],['Potion of Experience',20,20,'experience','Small'],['Rage Potion',10,10,'rage','Small'],
+['Medium Agility Potion',20,20,'agility','Medium'],['Medium Protection Potion',25,25,'protection','Medium'],['Medium Endurance Potion',30,30,'endurance','Medium'],['Medium Potion of Luck',30,30,'luck','Medium'],['Medium Mining Potion',30,30,'mining','Medium'],['Medium Potion of Experience',35,35,'experience','Medium'],['Medium Rage Potion',20,20,'rage','Medium'],
+['Large Agility Potion',40,40,'agility','Large'],['Large Protection Potion',40,40,'protection','Large'],['Large Endurance Potion',50,50,'endurance','Large'],['Large Potion of Luck',50,50,'luck','Large'],['Large Mining Potion',50,50,'mining','Large'],['Large Potion of Experience',60,60,'experience','Large'],['Large Rage Potion',40,40,'rage','Large'],
+['Blood Potion',15,15,'blood','Special'],['Pig Perfume',25,25,'pig','Special'],['Love Potion',15,15,'love','Special']
+].map(([name,base,inc,fam,group],i)=>({i,name,base,inc,fam,group,color:COL[fam],short:(TIER[group]?TIER[group]+' ':'')+SHORT[fam]}));
+
+const dur=(p,n)=>p.base+p.inc*(n-1);
+const fits=(p,T)=>T>=p.base&&(T-p.base)%p.inc===0;
+const countAt=(p,T)=>(T-p.base)/p.inc+1;
+const fx=p=>p.inc===p.base?`${p.base} × n`:`${p.base} + ${p.inc} × (n − 1)`;
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* picker */
+const groups=['Small','Medium','Large','Special'];
+$('groups').innerHTML=groups.map(g=>`<div class="grp"><h3>${g==='Special'?'Special':g+' potions'}</h3>${P.filter(p=>p.group===g).map(p=>`<label class="pick" style="--c:${p.color}"><input type="checkbox" value="${p.i}"><span class="sw" style="background:${p.color}"></span><span class="t">${p.name}</span><span class="b">${fx(p)}</span></label>`).join('')}</div>`).join('');
+const boxes=[...document.querySelectorAll('#groups input')];
+const PRESETS=[
+ ['Luck + Mining (S/M/L)',p=>p.fam==='luck'||p.fam==='mining'],
+ ['Luck + Exp (S/M/L)',p=>p.fam==='luck'||p.fam==='experience'],
+ ['All small',p=>p.group==='Small'],['All medium',p=>p.group==='Medium'],['All large',p=>p.group==='Large'],
+ ['Everything',()=>true],['Clear',()=>false]];
+$('presets').innerHTML=PRESETS.map((x,k)=>`<button type="button" data-k="${k}">${x[0]}</button>`).join('');
+const selected=()=>boxes.filter(b=>b.checked).map(b=>P[+b.value]);
+const setSel=f=>{boxes.forEach(b=>b.checked=f(P[+b.value]));markStale()};
+let last='';
+const key=()=>boxes.filter(b=>b.checked).map(b=>b.value).join(',')+'|'+$('howMany').value+'|'+$('target').value;
+const markStale=()=>{$('stale').hidden=key()===last};
+
+/* sync search */
+function syncPoints(ps,k){
+ const maxBase=Math.max(...ps.map(p=>p.base)), out=[];
+ const clean=ps.every(p=>p.base%p.inc===0);
+ if(clean){const L=ps.reduce((a,p)=>lcm(a,p.inc),1);let T=Math.ceil(maxBase/L)*L;while(out.length<k){out.push(T);T+=L}return{pts:out,L,clean}}
+ for(let T=maxBase;out.length<k&&T<5e6;T++)if(ps.every(p=>fits(p,T)))out.push(T);
+ return{pts:out,clean};
+}
+
+/* timeline */
+let drawTL=null;const ro=new ResizeObserver(()=>drawTL&&drawTL());
+function timeline(svg,ps,pts,drop=new Set()){
+ drawTL=()=>{
+  const W=svg.clientWidth;if(!W)return;
+  const narrow=W<520,lab=narrow?74:100,rh=narrow?18:22,gap=6,top=26,R=W-14;
+  const H=top+ps.length*(rh+gap)+6, Tmax=pts[pts.length-1], x=t=>lab+(R-lab)*t/Tmax;
+  svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s='';
+  ps.forEach((p,r)=>{
+   const y=top+r*(rh+gap);
+   const off=drop.has(p);
+   s+=`<text x="0" y="${y+rh*0.72}" font-size="${narrow?16:19}" fill="${off?'var(--cork)':'var(--ink)'}"${off?' text-decoration="line-through"':''}>${p.short}</text>`;
+   const segW=(R-lab)*p.inc/Tmax,f=off?.4:1;
+   if(segW<4){s+=`<rect x="${lab}" y="${y}" width="${R-lab}" height="${rh}" fill="${p.color}" opacity="${f}"/>`;}
+   else{let a=0,n=1;while(a<Tmax-1e-9){const b=Math.min(dur(p,n),Tmax);s+=`<rect x="${x(a)}" y="${y}" width="${Math.max(1,x(b)-x(a)-1.5)}" height="${rh}" fill="${p.color}" opacity="${(n%2?1:.6)*f}"/>`;a=b;n++}}
+  });
+  const minGap=narrow?34:44;let lastX=-1e9;
+  pts.forEach((t,k)=>{const X=x(t);s+=`<line x1="${X}" x2="${X}" y1="${top-6}" y2="${H-4}" stroke="var(--gold)" stroke-width="3" stroke-dasharray="5 3"/>`;
+   if(X-lastX>=minGap){const anchor=k===pts.length-1?'end':'middle';s+=`<text x="${anchor==='end'?X+2:X}" y="16" font-size="18" text-anchor="${anchor}" fill="var(--gold)">${t.toLocaleString()}</text>`;lastX=X}});
+  s+=`<line x1="${lab}" x2="${lab}" y1="${top-6}" y2="${H-4}" stroke="var(--mute)" stroke-width="2"/>`;
+  svg.innerHTML=s;
+ };
+ ro.disconnect();ro.observe(svg);drawTL();
+}
+
+/* render results */
+function calc(){
+ const ps=selected(),k=+$('howMany').value;last=key();markStale();
+ store.set('ps-sel',ps.map(p=>p.i).join(','));store.set('ps-k',k);
+ if(!ps.length){drawTL=null;$('out').innerHTML='<p class="empty">Pick at least one potion above, then press Calculate.</p>';return}
+ const {pts,L,clean}=syncPoints(ps,k);
+ if(!pts.length){$('out').innerHTML='<p class="empty">These potions never line up exactly.</p>';return}
+ const tv=$('target').value,T=Math.round(+tv);store.set('ps-t',tv);
+ if(tv!==''&&T>0){renderTarget(ps,Math.min(T,100000),pts[0]);return}
+ const incs=[...new Set(ps.map(p=>p.inc))].sort((a,b)=>a-b);
+ const maxBase=Math.max(...ps.map(p=>p.base));
+ const why=ps.length===1?`A single potion lines up every time one runs out.`:
+  clean?`LCM of the increments (${incs.join(', ')}) is <strong>${L.toLocaleString()}</strong>${pts[0]>L?`; the first multiple at or above the largest base (${maxBase}) is ${pts[0].toLocaleString()}`:''}. After that they line up every ${L.toLocaleString()} steps.`:'';
+ $('out').innerHTML=`
+  <h2>${ps.length===1?'Refill points':'Everything lines up at'}</h2>
+  <div class="hero">
+   <div class="big">${pts[0].toLocaleString()}<small>steps</small></div>
+   <div><p class="why">${why}</p><div class="next">${pts.map((t,j)=>`<button type="button" class="sp" data-t="${t}" aria-pressed="${j===0}">${['1st','2nd','3rd'][j]||(j+1)+'th'}: ${t.toLocaleString()}</button>`).join('')}</div></div>
+  </div>
+  <div id="det"></div>
+  <div class="fig"><svg id="tl" role="img" aria-label="Timeline of each potion with sync points marked"></svg></div>
+  <p class="legend">Each bar is one potion type; light and dark blocks are individual potions drunk back to back. Gold dashed lines are sync points.</p>`;
+ timeline($('tl'),ps,pts);
+ const showPt=t=>{
+  document.querySelectorAll('.sp').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===t));
+  $('det').innerHTML=`<div class="detail"><div class="box"><h3>Line up exactly at ${t.toLocaleString()}</h3>${keptList(ps,t)}</div></div>`;
+ };
+ document.querySelector('.next').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)showPt(+b.dataset.t)});
+ showPt(pts[0]);
+}
+const keptList=(ps,C)=>`<ul>${ps.map(p=>`<li><span class="dot" style="background:${p.color}"></span>${p.name}<span class="n">×${countAt(p,C)}</span></li>`).join('')}<li><strong>Total potions</strong><span class="n">${ps.reduce((a,p)=>a+countAt(p,C),0)}</span></li></ul>`;
+
+/* target mode: closest exact sync, leaving out as few potions as possible */
+function plan(ps,T,full){
+ const step=ps.reduce((a,p)=>gcd(gcd(a,p.base),p.inc),0),hi=Math.max(full,2*T),cands=[];
+ for(let C=step;C<=hi;C+=step){const drop=ps.filter(p=>!fits(p,C));if(drop.length<ps.length)cands.push({C,drop})}
+ const out=[];
+ for(let d=0;d<ps.length&&out.length<4;d++){
+  let best=null;
+  for(const c of cands)if(c.drop.length<=d&&(!best||Math.abs(c.C-T)<Math.abs(best.C-T)||(Math.abs(c.C-T)===Math.abs(best.C-T)&&c.drop.length<best.drop.length)))best=c;
+  if(best&&(!out.length||Math.abs(best.C-T)<Math.abs(out[out.length-1].C-T)))out.push(best);
+  if(out.length&&out[out.length-1].C===T)break;
+ }
+ return out;
+}
+const near=(p,C)=>{if(C<p.base)return[null,{n:1,d:p.base}];const n=Math.floor((C-p.base)/p.inc)+1;return[{n,d:dur(p,n)},{n:n+1,d:dur(p,n+1)}]};
+const diffTxt=(C,T)=>C===T?'Exactly your target':`${Math.abs(C-T).toLocaleString()} ${C>T?'over':'under'} your target`;
+
+function renderTarget(ps,T,full){
+ const opts=plan(ps,T,full);
+ $('out').innerHTML=`
+  <h2>Closest to ${T.toLocaleString()} steps</h2>
+  <p class="sub">Each option is a step count where the potions it keeps all run out together. Leaving out the outliers gets you closer to your target; for those, you'll see how many come closest.</p>
+  <div class="opts">${opts.map((o,j)=>`<button type="button" class="opt" data-j="${j}" aria-pressed="false">
+   <span class="k">${o.drop.length?`Leave out ${o.drop.length}`:'All potions'}</span>
+   <span class="v">${o.C.toLocaleString()}</span>
+   <span class="d">${diffTxt(o.C,T)}</span>
+   ${o.drop.length?`<span class="d o">Outlier${o.drop.length>1?'s':''}: ${o.drop.map(p=>p.short).join(', ')}</span>`:''}</button>`).join('')}</div>
+  <div id="det"></div>
+  <div class="fig"><svg id="tl" role="img" aria-label="Timeline of each potion up to the chosen step count"></svg></div>
+  <p class="legend">Gold dashed line is the chosen step count. Faded, crossed-out bars are potions left out; they don't end on the line.</p>`;
+ const show=j=>{
+  const o=opts[j],kept=ps.filter(p=>!o.drop.includes(p));
+  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===j));
+  $('det').innerHTML=`<div class="detail">
+   <div class="box"><h3>Line up exactly at ${o.C.toLocaleString()}</h3>${keptList(kept,o.C)}</div>
+   ${o.drop.length?`<div class="box"><h3>Left out: closest you can get</h3><ul>${o.drop.map(p=>{const [a,b]=near(p,o.C),aBest=a&&(o.C-a.d)<=(b.d-o.C);
+     const fa=a?`×${a.n} = ${a.d} (${o.C-a.d} short)`:'',fb=`×${b.n} = ${b.d} (${b.d-o.C} over)`;
+     return `<li><span class="dot" style="background:${p.color}"></span>${p.name}<span class="near">${a?(aBest?`<b>${fa}</b>`:fa)+' · ':''}${aBest?fb:`<b>${fb}</b>`}</span></li>`}).join('')}</ul></div>`:''}
+  </div>`;
+  timeline($('tl'),ps,[o.C],new Set(o.drop));
+ };
+ document.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)show(+b.dataset.j)});
+ show(opts.length-1);
+}
+
+/* logo: click to cycle potion colours */
+{const cs=Object.values(COL);let li=cs.indexOf('#f2c230');$('logo').addEventListener('click',()=>{li=(li+1)%cs.length;$('logoLiq').setAttribute('fill',cs[li])})}
+
+/* events */
+$('target').addEventListener('input',markStale);
+$('target').addEventListener('keydown',e=>{if(e.key==='Enter')calc()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSel(PRESETS[+b.dataset.k][1])});
+$('groups').addEventListener('change',markStale);
+$('howMany').addEventListener('change',markStale);
+$('calc').addEventListener('click',calc);
+
+/* start with saved selection, or the Luck + Mining example */
+const saved=store.get('ps-sel'),sk=store.get('ps-k');
+if(sk)$('howMany').value=sk;
+const st=store.get('ps-t');if(st)$('target').value=st;
+if(saved!==null&&saved!==''){const ids=new Set(saved.split(','));boxes.forEach(b=>b.checked=ids.has(b.value))}else setSel(PRESETS[0][1]);
+calc();
+}
+</script>
+</body>
+</html>

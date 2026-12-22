@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Odyssey Station</title>
+    <link rel="icon" href="img/station-banner.png" sizes="any" />
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+
+  <body>
+    <div id="welcome_section">
+      <h1>Welcome to Odyssey Station!</h1>
+
+      <p id="visit_lbl">First Time Visitor?</p>
+      <button
+        id="new_player_btn"
+        onclick="document.getElementById('new_player_popup').showModal()"
+      >
+        <strong>Click Me!</strong>
+      </button>
+
+      <!--Click Me! Popup-->
+      <dialog id="new_player_popup">
+        <p>
+          First of all, welcome! We're glad you found your way here. Below
+          you'll find several sections to explore. Here's a quick rundown:
+        </p>
+
+        <ul class="popup_list">
+          <li>
+            <strong>Wiki:</strong> The official Pixel Odyssey wiki.
+            <span class="credit">by Lino</span>
+          </li>
+          <li>
+            <strong>New Player Guide:</strong> New to the game? Start here.
+            <span class="credit">by Pharm</span>
+          </li>
+          <li>
+            <strong>Price Guide:</strong> A rough idea of what items are worth.
+            Prices can vary, so treat it as a guideline.
+            <span class="credit">by Shinji</span>
+          </li>
+          <li><strong>Codex:</strong> Still in the works. Stay tuned!</li>
+          <li>
+            <strong>Refine Calculator:</strong> Plan out refining your gear.
+          </li>
+          <li>
+            <strong>Potion Calculator:</strong> Figure out the best way to stack
+            your potions.
+            <span class="credit">by GlideOfIron</span>
+          </li>
+        </ul>
+        <button onclick="this.closest('dialog').close()">Got it!</button>
+      </dialog>
+    </div>
+
+     <!--Release announcement-->
+      <p id="announcement_lbl">What's new?</p>
+      <button
+        id="announcement_btn"
+        onclick="document.getElementById('announcement_popup').showModal()"
+      >
+        <strong>Read the Announcement</strong>
+      </button>
+
+      <!--Announcement Popup-->
+      <dialog id="announcement_popup" aria-labelledby="announcement_title">
+        <button
+          class="close_x"
+          aria-label="Close"
+          onclick="this.closest('dialog').close()"
+        >
+          X
+        </button>
+
+        <h2 id="announcement_title">Welcome to Odyssey Station</h2>
+
+        <p>
+          First, thank you for your patience. I was finishing up the semester
+          when the king announced his departure. Before he left and took the
+          single greatest tool this game has seen, we were discussing how to
+          make it better for the community. This left me with the original
+          files, which I fully intend to restore.
+        </p>
+
+        <h3>One site for everyone's resources</h3>
+        <p>
+          In the meantime, I have created and intend to forever keep Odyssey
+          Station: a centralized hub to harbor all tools. So far we have 5
+          resources available to players, but I fully intend for this to grow as
+          Pixel Odyssey and its community do. Unlike other tools, I want this to
+          be a site where others can add helpful resources, not just me.
+        </p>
+        <p>
+          The community has already made great ones, and credit goes to Shinji
+          for the price sheet and Pharm for the new player guide. And, of
+          course, there's the refinement calculator that left with the king. But
+          I believe one website for all players to visit is way easier than
+          searching for specific links.
+        </p>
+        <p>
+          What you see today is a baseline design. It will keep improving over
+          time.
+        </p>
+
+        <h3>A potential idea: matching the in-game art</h3>
+        <p>
+          Many players who used the original refinement calculator didn't like
+          its pixel art because it didn't match the game. Odyssey Station could
+          use the real in-game art instead. The catch is that Lino outsourced
+          it, so we would have to buy the same licenses, and that isn't cheap.
+        </p>
+        <p>
+          I started pricing it out, planning to just buy them if the total
+          wasn't too high. Right now I'm looking at <strong>$154</strong>.
+          That's just where I stopped for now, so the full price will be higher.
+          
+          If you would like to see how that's developing, feel free to visit
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vT1GlvveIGsMcO2IRzOANZT271ZgSq3VGDWTbHJdQ_CXzU3tSzglWaZrjMe-4Aj4g/pubhtml" target="_blank">the spreadsheet</a>.
+        </p>
+        <p>
+          If the community wants to invest in the art, I'll head the campaign to
+          buy the licenses. I can by no means cover the full price myself, so it
+          would rely on donations. I want this to be a community decision, and
+          if it's not that important, then that's that.
+        </p>
+        <p>
+          <strong>Please do not send me any money yet.</strong> Let's see how
+          things progress first, and then we'll figure out those logistics.
+        </p>
+        <p>
+          So let me know: should Odyssey Station match the in-game art? If
+          you're interested, please DM me on Discord or @ me on the Pixel
+          Odyssey server so I can keep an accurate count.
+        </p>
+
+        <h3>Future plans</h3>
+        <p>
+          Here is what I'm planning for Odyssey Station. There are no set dates,
+          and the list will change as the game and the community do.
+        </p>
+        <ul>
+          <li>
+            <strong>Refinement calculator:</strong> restore the original format.
+          </li>
+          <li>
+            <strong>Community resources:</strong> make it possible for other
+            players to add their own tools and guides.
+          </li>
+          <li>
+            <strong>Site design:</strong> keep building on the baseline you see
+            today.
+          </li>
+          <li>
+            <strong>In-game art:</strong> buy the licenses, if the community
+            wants it and donations cover the cost.
+          </li>
+          <li>
+            <strong>Monster guide:</strong> monsters by location, with their
+            affinities and matching materials.
+          </li>
+        </ul>
+
+        <h3>Want to help?</h3>
+        <p>
+          I can't do this alone, nor do I want to. If you wish to help, DM me on
+          Discord and we can discuss it.
+        </p>
+
+        <h3>Thank you, Lino</h3>
+        <p>
+          I love Pixel Odyssey, and I'm very grateful to Lino for creating it.
+        </p>
+        <p>&mdash; GlideOfIron</p>
+        <p class="disclaimer">
+          Odyssey Station is not affiliated with Pixel Odyssey. It is fan
+          designed and built by players from the community.
+        </p>
+
+        <button onclick="this.closest('dialog').close()">Close</button>
+      </dialog>
+    </div>
+
+    <!--Come back to at later date-->
+    <div id="search_section" hidden>
+      <label>Search:</label>
+      <input type="text" />
+    </div>
+
+    <div id="btn_section">
+      <button type="button" class="home_btn" onclick="runWiki()">
+        <img src="img/wikiv1.png" />
+        <span>Wiki</span>
+      </button>
+
+      <button type="button" class="home_btn" onclick="runPlayerGuide()">
+        <img src="img/newplayersguide.png" />New Player Guide
+      </button>
+
+      <button type="button" class="home_btn" onclick="runPriceGuide()">
+        <img src="img/priceguide.png" />Price Guide
+      </button>
+
+      <button type="button" class="home_btn" id="home_btn_wip">
+        <img src="img/codex.png" />Codex
+      </button>
+
+      <button type="button" class="home_btn" onclick="runRefineCalc()">
+        <img src="img/refinecalculator.png" />Refine Calculator
+      </button>
+
+      <button type="button" class="home_btn" onclick="runPotionCalc()">
+        <img src="img/potioncalculator.png" />Potion Calculator
+      </button>
+
+      <script>
+        function runWiki() {
+          window.open("https://wiki.pixel-odyssey.app/home", "_blank");
+        }
+
+        function runPlayerGuide() {
+          window.open("https://tinyurl.com/POGuide2026", "_blank");
+        }
+
+        function runPriceGuide() {
+          window.open("https://tinyurl.com/hikaysguide", "_blank");
+        }
+
+        //Not implemented yet
+        function runCodex() {
+          window.open("", "_blank");
+        }
+
+        function runRefineCalc() {
+          //Working Progress
+          window.open("(working_progress)_refiner.html", "_blank");
+        }
+
+        function runPotionCalc() {
+          //We have
+          window.open("potion-sync-calculator.html", "_blank");
+        }
+      </script>
+    </div>
+  </body>
+</html>

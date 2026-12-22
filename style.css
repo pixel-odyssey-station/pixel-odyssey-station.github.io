@@ -1,0 +1,226 @@
+:root {
+  background-color: tan;
+}
+
+#welcome_section,
+h1 {
+  text-align: center;
+  margin-bottom: 0;
+
+  #visit_lbl {
+    padding-top: 10px;
+    margin: auto;
+    font-size: 30px;
+  }
+
+  #new_player_btn {
+    display: inline-flex;
+    height: 35px;
+    border: 3px solid #3b2a1a;
+    border-radius: 6px; /* remove for sharp pixel corners */
+    background: #f4ead2;
+    color: #3b2a1a;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    margin: 10px;
+  }
+
+  #new_player_popup {
+    max-width: 450px;
+    padding: 24px;
+    border: 3px solid #3b2a1a;
+    border-radius: 6px;
+    background: #f4ead2;
+    color: #3b2a1a;
+    text-align: center;
+    font-family: Arial, sans-serif;
+
+    .popup_list {
+      text-align: left;
+    }
+
+    & li {
+      margin-bottom: 10px;
+    }
+
+    .credit {
+      display: block; /* puts the credit on its own line */
+      font-size: 0.8rem;
+      font-style: italic;
+      opacity: 0.7; /* softer than the main text */
+    }
+  }
+
+  #new_player_popup::backdrop {
+    background: rgba(0, 0, 0, 0.5); /* darkens the page behind it */
+  }
+
+  #new_player_popup button {
+    padding: 8px 16px;
+    background: #b5562b;
+    color: #fff;
+    font-weight: 700;
+    border: 3px solid #3b2a1a;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+}
+
+#search_section {
+  text-align: center;
+}
+
+#btn_section {
+  margin-top: 10px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  .home_btn {
+    display: flex;
+    flex-direction: column; /* stack icon on top, name below */
+    align-items: center; /* center horizontally */
+    gap: 10px; /* space between icon and name */
+    height: 150px;
+
+    width: 140px;
+    padding: 16px 12px;
+    border: 3px solid #3b2a1a;
+    border-radius: 6px; /* remove for sharp pixel corners */
+    background: #f4ead2;
+    color: #3b2a1a;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .home_btn img {
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated; /* keeps pixel art crisp */
+  }
+
+  .home_btn:hover {
+    background: #fff6df;
+  }
+}
+
+/* ===== Work-in-progress caution tape ===== */
+#home_btn_wip {
+  position: relative; /* lets the tape sit on top of the button */
+  overflow: hidden; /* trims the tape to the button's edges */
+
+  /* Faded layer so the button looks "closed off" */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(244, 234, 210, 0.55);
+  }
+
+  /* The tape strip */
+  &::after {
+    content: "WORK IN PROGRESS";
+    position: absolute;
+    top: 50%;
+    left: -30%;
+    right: -30%;
+    transform: translateY(-50%) rotate(-25deg);
+    padding: 4px 0;
+
+    background: #f5c400;
+    color: #1a1a1a;
+    font-weight: 800;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-align: center;
+
+    /* black-and-yellow striped edges */
+    border-top: 6px solid;
+    border-bottom: 6px solid;
+    border-image: repeating-linear-gradient(
+        45deg,
+        #1a1a1a 0 8px,
+        #f5c400 8px 16px
+      )
+      6;
+
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ===== Release announcement ===== */
+#announcement_lbl {
+  margin: 10px auto 0;
+  font-size: 30px;
+  text-align: center;
+}
+
+#announcement_btn {
+  display: block; /* lets the auto margins center it */
+  height: 35px;
+  border: 3px solid #3b2a1a;
+  border-radius: 6px;
+  background: #f4ead2;
+  color: #3b2a1a;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  margin: 10px auto;
+}
+
+#announcement_popup {
+  box-sizing: border-box;
+  width: min(680px, 92vw);
+  max-height: 85vh;
+  overflow-y: auto; /* long text scrolls inside the popup */
+  padding: 24px;
+  border: 3px solid #3b2a1a;
+  border-radius: 6px;
+  background: #f4ead2;
+  color: #3b2a1a;
+  text-align: left;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+
+  h2 {
+    margin-top: 0;
+    padding-right: 48px; /* keeps the title clear of the X */
+  }
+
+  h3 {
+    margin: 24px 0 8px;
+  }
+
+  li {
+    margin-bottom: 8px;
+  }
+
+  .disclaimer {
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  button {
+    padding: 8px 16px;
+    background: #b5562b;
+    color: #fff;
+    font-weight: 700;
+    border: 3px solid #3b2a1a;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .close_x {
+    float: right;
+    padding: 4px 10px;
+  }
+}
+
+#announcement_popup::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}

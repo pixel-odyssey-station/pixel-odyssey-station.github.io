@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>(temp) Refine Calculator</title>
+    <style>
+      /* ===================================================================
+           The first section implements only the
+           utility classes this page uses; the theme section at the bottom sets
+           the colors — edit the variables there to recolor everything.
+           =================================================================== */
+
+      /* --- reset --- */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font-family: inherit;
+        font-size: inherit;
+        color: inherit;
+      }
+      table {
+        border-spacing: 0;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-weight: inherit;
+      }
+
+      /* --- display / position --- */
+      .block {
+        display: block;
+      }
+      .flex {
+        display: flex;
+      }
+      .grid {
+        display: grid;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .relative {
+        position: relative;
+      }
+      .absolute {
+        position: absolute;
+      }
+      .inset-y-0 {
+        top: 0;
+        bottom: 0;
+      }
+      .right-0 {
+        right: 0;
+      }
+      .top-0 {
+        top: 0;
+      }
+      .-left-1\.5 {
+        left: -0.375rem;
+      }
+      .pointer-events-none {
+        pointer-events: none;
+      }
+      .overflow-hidden {
+        overflow: hidden;
+      }
+      .overflow-x-auto {
+        overflow-x: auto;
+      }
+      .overflow-y-auto {
+        overflow-y: auto;
+      }
+
+      /* --- flex / grid --- */
+      .flex-col {
+        flex-direction: column;
+      }
+      .flex-wrap {
+        flex-wrap: wrap;
+      }
+      .flex-1 {
+        flex: 1 1 0%;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .items-end {
+        align-items: flex-end;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .justify-center {
+        justify-content: center;
+      }
+      .grid-cols-1 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      .grid-cols-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .col-span-1 {
+        grid-column: span 1 / span 1;
+      }
+      .col-span-2 {
+        grid-column: span 2 / span 2;
+      }
+      .col-span-3 {
+        grid-column: span 3 / span 3;
+      }
+      .col-span-4 {
+        grid-column: span 4 / span 4;
+      }
+      .gap-1 {
+        gap: 0.25rem;
+      }
+      .gap-2 {
+        gap: 0.5rem;
+      }
+      .gap-3 {
+        gap: 0.75rem;
+      }
+      .gap-4 {
+        gap: 1rem;
+      }
+      .gap-6 {
+        gap: 1.5rem;
+      }
+      .space-y-2 > * + * {
+        margin-top: 0.5rem;
+      }
+      .space-y-6 > * + * {
+        margin-top: 1.5rem;
+      }
+
+      /* --- sizing --- */
+      .w-full {
+        width: 100%;
+      }
+      .w-3 {
+        width: 0.75rem;
+      }
+      .w-4 {
+        width: 1rem;
+      }
+      .w-16 {
+        width: 4rem;
+      }
+      .w-24 {
+        width: 6rem;
+      }
+      .w-32 {
+        width: 8rem;
+      }
+      .h-3 {
+        height: 0.75rem;
+      }
+      .h-4 {
+        height: 1rem;
+      }
+      .h-fit {
+        height: fit-content;
+      }
+      .min-h-screen {
+        min-height: 100vh;
+      }
+      .max-w-7xl {
+        max-width: 80rem;
+      }
+      .max-h-\[1000px\] {
+        max-height: 1000px;
+      }
+
+      /* --- spacing --- */
+      .p-3 {
+        padding: 0.75rem;
+      }
+      .p-4 {
+        padding: 1rem;
+      }
+      .p-5 {
+        padding: 1.25rem;
+      }
+      .p-6 {
+        padding: 1.5rem;
+      }
+      .px-4 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .px-6 {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      .py-2 {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      .py-3 {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+      .py-5 {
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+      }
+      .py-8 {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+      }
+      .pt-4 {
+        padding-top: 1rem;
+      }
+      .pb-2 {
+        padding-bottom: 0.5rem;
+      }
+      .pb-6 {
+        padding-bottom: 1.5rem;
+      }
+      .pl-4 {
+        padding-left: 1rem;
+      }
+      .pl-6 {
+        padding-left: 1.5rem;
+      }
+      .mx-auto {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .mx-1 {
+        margin-left: 0.25rem;
+        margin-right: 0.25rem;
+      }
+      .ml-4 {
+        margin-left: 1rem;
+      }
+      .mt-0\.5 {
+        margin-top: 0.125rem;
+      }
+      .mt-1 {
+        margin-top: 0.25rem;
+      }
+      .mb-1 {
+        margin-bottom: 0.25rem;
+      }
+      .mb-3 {
+        margin-bottom: 0.75rem;
+      }
+      .mb-8 {
+        margin-bottom: 2rem;
+      }
+
+      /* --- borders / radius --- */
+      .border {
+        border-width: 1px;
+        border-style: solid;
+      }
+      .border-2 {
+        border-width: 2px;
+        border-style: solid;
+      }
+      .border-b {
+        border-bottom-width: 1px;
+        border-bottom-style: solid;
+      }
+      .border-t {
+        border-top-width: 1px;
+        border-top-style: solid;
+      }
+      .border-l {
+        border-left-width: 1px;
+        border-left-style: solid;
+      }
+      .border-l-2 {
+        border-left-width: 2px;
+        border-left-style: solid;
+      }
+      .border-collapse {
+        border-collapse: collapse;
+      }
+      .rounded-full {
+        border-radius: 9999px;
+      }
+      .rounded-lg {
+        border-radius: 0.5rem;
+      }
+      .rounded-xl {
+        border-radius: 0.75rem;
+      }
+      .last\:border-0:last-child {
+        border-width: 0;
+      }
+
+      /* --- typography --- */
+      .font-mono {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .font-semibold {
+        font-weight: 600;
+      }
+      .font-medium {
+        font-weight: 500;
+      }
+      .font-normal {
+        font-weight: 400;
+      }
+      .text-xs {
+        font-size: 0.75rem;
+        line-height: 1rem;
+      }
+      .text-sm {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+      .text-lg {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+      }
+      .text-2xl {
+        font-size: 1.5rem;
+        line-height: 2rem;
+      }
+      .text-3xl {
+        font-size: 1.875rem;
+        line-height: 2.25rem;
+      }
+      .text-left {
+        text-align: left;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-right {
+        text-align: right;
+      }
+      .uppercase {
+        text-transform: uppercase;
+      }
+      .italic {
+        font-style: italic;
+      }
+      .tracking-wider {
+        letter-spacing: 0.05em;
+      }
+      .leading-relaxed {
+        line-height: 1.625;
+      }
+      .whitespace-nowrap {
+        white-space: nowrap;
+      }
+      .appearance-none {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      .cursor-pointer {
+        cursor: pointer;
+      }
+      .fill-current {
+        fill: currentColor;
+      }
+
+      /* --- effects / transitions --- */
+      .shadow-lg {
+        box-shadow:
+          0 10px 15px -3px rgba(0, 0, 0, 0.4),
+          0 4px 6px -4px rgba(0, 0, 0, 0.4);
+      }
+      .shadow-xl {
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.45),
+          0 8px 10px -6px rgba(0, 0, 0, 0.45);
+      }
+      .shadow-blue-900\/20 {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      }
+      .transition-all {
+        transition: all 0.15s ease;
+      }
+      .transition-colors {
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease,
+          fill 0.15s ease;
+      }
+      .duration-200 {
+        transition-duration: 0.2s;
+      }
+
+      /* --- states --- */
+      .focus\:outline-none:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+      .focus\:ring-2:focus {
+        box-shadow: 0 0 0 2px var(--c-accent);
+      }
+      .focus\:ring-blue-500:focus {
+        box-shadow: 0 0 0 2px var(--c-accent);
+      }
+      .focus\:border-transparent:focus {
+        border-color: transparent;
+      }
+      .hover\:text-red-400:hover {
+        color: var(--c-danger);
+      }
+
+      /* --- responsive (md >= 768px) --- */
+      @media (min-width: 768px) {
+        .md\:grid-cols-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .md\:grid-cols-4 {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .md\:p-8 {
+          padding: 2rem;
+        }
+        .md\:px-8 {
+          padding-left: 2rem;
+          padding-right: 2rem;
+        }
+        .md\:py-12 {
+          padding-top: 3rem;
+          padding-bottom: 3rem;
+        }
+        .md\:text-4xl {
+          font-size: 2.25rem;
+          line-height: 2.5rem;
+        }
+        .md\:text-left {
+          text-align: left;
+        }
+        .md\:col-start-4 {
+          grid-column-start: 4;
+        }
+      }
+      /* --- responsive (xl >= 1280px) --- */
+      @media (min-width: 1280px) {
+        .xl\:grid-cols-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .xl\:col-span-2 {
+          grid-column: span 2 / span 2;
+        }
+      }
+
+      /* --- scrollbar --- */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--c-card-2);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--c-border);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--c-accent);
+      }
+
+      /* --- loader spinner --- */
+      .loader {
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        border-left-color: var(--c-accent);
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .tooltip-trigger {
+        cursor: help;
+        border-bottom: 1px dotted rgba(140, 130, 110, 0.5);
+        position: relative;
+      }
+
+      /* ===================================================================
+           THEME — all colors live here. Change a value to recolor the page.
+           =================================================================== */
+      :root {
+        --c-bg: #0a0a0a; /* page background (black)       */
+        --c-card: #161616; /* panels / cards                */
+        --c-card-2: #242424; /* header strips, inputs         */
+        --c-card-3: #2c2c2c; /* table header row              */
+        --c-border: #3f3f3f; /* strong border                 */
+        --c-border-2: #2a2a2a; /* soft border                   */
+        --c-ink: #cabfa6; /* main text (soft off-gray)     */
+        --c-ink-soft: #998f78; /* muted text                    */
+        --c-ink-faint: #6e6655; /* faint text                    */
+        --c-accent: #b08d57; /* buttons / links (warm gold)   */
+        --c-accent-hv: #c6a369; /* button hover                  */
+        --c-perfect: #4caf7d; /* perfect items (green)         */
+        --c-imperfect: #cf9b3f; /* imperfect items (amber)       */
+        --c-owned: #5b9bd5; /* owned items (blue)            */
+        --c-danger: #d1655c; /* errors (red)                  */
+      }
+
+      body {
+        background: var(--c-bg);
+        color: var(--c-ink);
+        font-family: Georgia, "Times New Roman", serif;
+      }
+
+      /* surfaces */
+      .bg-gray-950 {
+        background: var(--c-bg);
+      }
+      .bg-gray-900,
+      .bg-gray-900\/60,
+      .bg-gray-900\/40 {
+        background: var(--c-card);
+      }
+      .bg-gray-800,
+      .bg-gray-800\/50 {
+        background: var(--c-card-2);
+      }
+      thead .bg-gray-800 {
+        background: var(--c-card-3);
+      }
+      .hover\:bg-gray-800\/30:hover {
+        background: var(--c-card-2);
+      }
+
+      /* borders */
+      .border-gray-800,
+      .border-gray-800\/50 {
+        border-color: var(--c-border-2);
+      }
+      .border-gray-700 {
+        border-color: var(--c-border);
+      }
+      .border-gray-900 {
+        border-color: var(--c-bg);
+      }
+      .border-yellow-500\/20 {
+        border-color: rgba(207, 155, 63, 0.25);
+      }
+
+      /* text */
+      .text-white,
+      .text-gray-100,
+      .text-gray-200,
+      .text-gray-300 {
+        color: var(--c-ink);
+      }
+      .text-gray-400,
+      .text-gray-500 {
+        color: var(--c-ink-soft);
+      }
+      .text-gray-600 {
+        color: var(--c-ink-faint);
+      }
+      .placeholder-gray-500::placeholder {
+        color: var(--c-ink-faint);
+      }
+
+      /* semantic accents */
+      .text-blue-400 {
+        color: var(--c-accent);
+      }
+      .text-emerald-400,
+      .text-emerald-500 {
+        color: var(--c-perfect);
+      }
+      .text-yellow-400 {
+        color: var(--c-imperfect);
+      }
+      .text-sky-400 {
+        color: var(--c-owned);
+      }
+      .text-red-400 {
+        color: var(--c-danger);
+      }
+      #pageTitle {
+        color: var(--c-ink);
+      }
+
+      /* buttons */
+      .bg-blue-600 {
+        background: var(--c-accent);
+        color: #141414;
+      }
+      .bg-blue-500 {
+        background: var(--c-accent);
+      }
+      .hover\:bg-blue-500:hover {
+        background: var(--c-accent-hv);
+      }
+      #addOwnedBtn {
+        background: var(--c-card-2);
+        color: var(--c-ink);
+      }
+      #addOwnedBtn:hover,
+      .hover\:bg-gray-700:hover {
+        background: var(--c-card-3);
+      }
+
+      /* form fields */
+      input,
+      select {
+        background: var(--c-card-2);
+        color: var(--c-ink);
+        border-color: var(--c-border);
+      }
+      input::placeholder {
+        color: var(--c-ink-faint);
+      }
+      select option {
+        background: var(--c-card);
+        color: var(--c-ink);
+      }
+
+      /* selection */
+      ::selection {
+        background: var(--c-accent);
+        color: #141414;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-950 text-gray-100 min-h-screen font-sans selection:bg-blue-500 selection:text-white"
+  >
+    <div class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+      <!-- Header -->
+      <header
+        class="mb-8 text-center md:text-left border-b border-gray-800 pb-6"
+      >
+        <h1 class="text-3xl md:text-4xl font-bold" id="pageTitle">
+          (temp) Refine Calculator
+        </h1>
+      </header>
+
+      <!-- Input Section -->
+      <div
+        class="bg-gray-900 rounded-xl border border-gray-800 shadow-xl overflow-hidden mb-8"
+      >
+        <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+          <!-- Base Stat Input -->
+          <div class="space-y-2">
+            <label
+              for="baseStat"
+              class="block text-sm font-medium text-gray-300"
+              >Primary Base Stat (Level 1)</label
+            >
+            <div class="relative">
+              <input
+                type="number"
+                id="baseStat"
+                value="5"
+                min="1"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all font-mono"
+              />
+            </div>
+          </div>
+
+          <!-- Stat Type Select (values are keys of CATS in the refine engine) -->
+          <div class="space-y-2">
+            <label
+              for="statType"
+              class="block text-sm font-medium text-gray-300"
+              >Primary Category</label
+            >
+            <div class="relative">
+              <select
+                id="statType"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer"
+              >
+                <option value="combat">Combat (Atk/Def/HP/Spd) – 25%</option>
+                <option value="crit">Critical (Chance/Dmg) – 16.7%</option>
+                <option value="resource">Resource (Mining/Fish) – 12.5%</option>
+                <option value="element">
+                  Elemental (Damage/Resistance) – 10%
+                </option>
+                <option value="gather">Gathering (Encounter) – 6.25%</option>
+              </select>
+              <div
+                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400"
+              >
+                <svg
+                  class="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Base Stat (optional) -->
+          <div class="space-y-2">
+            <label for="secStat" class="block text-sm font-medium text-gray-300"
+              >Secondary Base Stat
+              <span class="text-gray-500 font-normal">(optional)</span></label
+            >
+            <div class="relative">
+              <input
+                type="number"
+                id="secStat"
+                min="1"
+                placeholder="Leave blank for none"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all font-mono"
+              />
+            </div>
+          </div>
+
+          <!-- Secondary Stat Category -->
+          <div class="space-y-2">
+            <label for="secType" class="block text-sm font-medium text-gray-300"
+              >Secondary Category</label
+            >
+            <div class="relative">
+              <select
+                id="secType"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer"
+              >
+                <option value="combat">Combat (Atk/Def/HP/Spd) – 25%</option>
+                <option value="crit" selected>
+                  Critical (Chance/Dmg) – 16.7%
+                </option>
+                <option value="resource">Resource (Mining/Fish) – 12.5%</option>
+                <option value="element">
+                  Elemental (Damage/Resistance) – 10%
+                </option>
+                <option value="gather">Gathering (Encounter) – 6.25%</option>
+              </select>
+              <div
+                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400"
+              >
+                <svg
+                  class="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Level Select -->
+          <div class="space-y-2">
+            <label
+              for="targetLevel"
+              class="block text-sm font-medium text-gray-300"
+              >Target Level</label
+            >
+            <div class="relative">
+              <select
+                id="targetLevel"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer font-mono"
+              >
+                <option value="2">P2</option>
+                <option value="3">P3</option>
+                <option value="4">P4</option>
+                <option value="5">P5</option>
+                <option value="6">P6</option>
+                <option value="7">P7</option>
+                <option value="8">P8</option>
+                <option value="9">P9</option>
+                <option value="10" selected>P10</option>
+              </select>
+              <div
+                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400"
+              >
+                <svg
+                  class="fill-current h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="md:col-start-4">
+            <button
+              id="calculateBtn"
+              class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20"
+            >
+              <span id="btnText">Calculate Optimal Path</span>
+              <div id="btnLoader" class="loader hidden"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory (owned refined items) -->
+        <div class="border-t border-gray-800 px-6 md:px-8 py-5 bg-gray-900/60">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-gray-200">
+                Items You Already Own
+                <span class="text-gray-500 font-normal">(optional)</span>
+              </h3>
+              <p class="text-xs text-gray-500 mt-0.5">
+                Refined copies (level 2+) you have on hand. The solver uses them
+                for free when they help.
+              </p>
+            </div>
+            <button
+              id="addOwnedBtn"
+              type="button"
+              class="text-sm bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 py-2 px-4 rounded-lg transition-colors"
+            >
+              + Add owned item
+            </button>
+          </div>
+          <div id="ownedList" class="space-y-2"></div>
+          <p id="ownedEmpty" class="text-xs text-gray-600 italic">
+            No owned items added.
+          </p>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="resultsContainer" class="hidden space-y-6">
+        <!-- Summary Card -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-gray-900 border border-gray-800 p-5 rounded-lg">
+            <div class="text-sm text-gray-400 mb-1" id="summaryStatLabel">
+              Target Stat (P10)
+            </div>
+            <div
+              class="text-2xl font-bold text-white font-mono"
+              id="summaryStat"
+            >
+              -
+            </div>
+            <div class="text-xs text-gray-500" id="summaryStatSub"></div>
+          </div>
+          <div class="bg-gray-900 border border-gray-800 p-5 rounded-lg">
+            <div class="text-sm text-gray-400 mb-1">Total P1 Items</div>
+            <div
+              class="text-2xl font-bold text-emerald-400 font-mono"
+              id="summaryCost"
+            >
+              -
+            </div>
+            <div class="text-xs text-gray-500" id="summaryCostSub">
+              Optimized Cost
+            </div>
+          </div>
+          <div class="bg-gray-900 border border-gray-800 p-5 rounded-lg">
+            <div class="text-sm text-gray-400 mb-1">Total Savings</div>
+            <div
+              class="text-2xl font-bold text-blue-400 font-mono"
+              id="summarySavings"
+            >
+              -
+            </div>
+            <div class="text-xs text-gray-500" id="summarySavingsSub">
+              vs Standard (512)
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Main Path Table -->
+          <div
+            class="xl:col-span-2 bg-gray-900 border border-gray-800 rounded-xl overflow-hidden shadow-xl h-fit"
+          >
+            <div
+              class="p-4 border-b border-gray-800 bg-gray-800/50 flex justify-between items-center"
+            >
+              <h3 class="font-bold text-lg text-white">Main Refinement Path</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="bg-gray-800 border-b border-gray-700 text-gray-300 text-sm uppercase tracking-wider"
+                  >
+                    <th class="p-4 font-semibold w-16">Tier</th>
+                    <th class="p-4 font-semibold">
+                      Recipe Step (Base + Material)
+                    </th>
+                    <th
+                      class="p-4 font-semibold text-right w-32 whitespace-nowrap"
+                    >
+                      Stat
+                    </th>
+                    <th class="p-4 font-semibold text-right w-24">Cost</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="resultsTableBody"
+                  class="text-sm font-mono text-gray-300"
+                >
+                  <!-- Rows injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Guide Panel -->
+          <div
+            class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden shadow-xl h-fit flex flex-col max-h-[1000px]"
+          >
+            <div class="p-4 border-b border-gray-800 bg-gray-800/50">
+              <h3 class="font-bold text-lg text-blue-400">
+                Step-by-Step Crafting Guide
+              </h3>
+              <p class="text-xs text-gray-400 mt-1">
+                Follow these steps exactly to build efficiently.
+              </p>
+            </div>
+            <div
+              id="guideContainer"
+              class="p-4 space-y-6 text-sm font-mono text-gray-300 overflow-y-auto flex-1"
+            >
+              <!-- Guide steps injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost ladder: cheapest way to reach each perfect tier on its own -->
+        <div
+          class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden shadow-xl"
+        >
+          <div class="p-4 border-b border-gray-800 bg-gray-800/50">
+            <h3 class="font-bold text-lg text-white">Cost per Perfect Tier</h3>
+            <p class="text-xs text-gray-400 mt-1">
+              Cheapest way to make each perfect level from scratch (no
+              inventory), compared with the standard doubling method.
+            </p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-gray-800 border-b border-gray-700 text-gray-300 text-xs uppercase tracking-wider"
+                >
+                  <th class="p-3 font-semibold">Tier</th>
+                  <th class="p-3 font-semibold text-right">Perfect Stat</th>
+                  <th class="p-3 font-semibold text-right">Optimized P1</th>
+                  <th class="p-3 font-semibold text-right">Standard P1</th>
+                  <th class="p-3 font-semibold text-right">Optimized Gold</th>
+                  <th class="p-3 font-semibold text-right">Success %</th>
+                </tr>
+              </thead>
+              <tbody
+                id="ladderBody"
+                class="text-sm font-mono text-gray-300"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="text-center text-xs text-gray-600 pt-4">
+          Algorithm: Pareto-Front Search (fewest P1, then least gold) • Rule:
+          base + max(min, floor(material × rate))
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { plan, steps, perfectChain, GOLD, WB, CHANCE, CATS, catOf } =
+        (function (p, k) {
+          var b = atob(p),
+            u = new Uint8Array(b.length);
+          for (var i = 0; i < b.length; i++)
+            u[i] = b.charCodeAt(i) ^ k[i % k.length] ^ (i & 255);
+          return new Function(new TextDecoder().decode(u))();
+        })(
+          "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",
+          [
+            243, 62, 84, 88, 134, 164, 216, 147, 23, 242, 150, 225, 148, 72,
+            246, 142,
+          ],
+        );
+    </script>
+
+    <!-- Application Logic (UI) -->
+    <script>
+      // --- UI HELPER FUNCTIONS ---
+
+      const fmt = (n) => Number(n).toLocaleString();
+      const statText = (node) => node.s.join(" / ");
+
+      function isPerfect(node, chain) {
+        return node.s.every((v, i) => v === chain[node.lvl][i]);
+      }
+
+      function labelOf(node, chain) {
+        if (node.kind === "own") return `Owned L${node.lvl}`;
+        return isPerfect(node, chain) ? `P${node.lvl}` : `I${node.lvl}`;
+      }
+
+      function createItemSpan(node, chain) {
+        if (!node) return "<span>?</span>";
+        const perfect = isPerfect(node, chain);
+        const colorClass =
+          node.kind === "own"
+            ? "text-sky-400"
+            : perfect
+              ? "text-emerald-400"
+              : "text-yellow-400";
+        const tooltip = `Level: ${node.lvl}&#10;Stat: ${statText(node)}&#10;Cost: ${node.cost} P1&#10;Gold: ${fmt(node.gold)}`;
+        const extra =
+          perfect && node.kind !== "own"
+            ? ""
+            : `<span class="text-gray-500 font-normal">(${statText(node)})</span>`;
+        return `<span class="${colorClass} font-bold tooltip-trigger" title="${tooltip}">${labelOf(node, chain)}</span>${extra}`;
+      }
+
+      // The "main path" is the chain of base items: top item ← its base ← its base ... ← P1 (or an owned item).
+      function getSpine(tree) {
+        const spine = [];
+        let node = tree;
+        while (node) {
+          spine.unshift(node);
+          node = node.kind === "make" ? node.b : null;
+        }
+        return spine;
+      }
+
+      // --- INVENTORY (owned items → engine's opts.owned: [{lvl, s:[stat], qty}]) ---
+
+      const ownedList = document.getElementById("ownedList");
+      const ownedEmpty = document.getElementById("ownedEmpty");
+
+      // Primary stat is always used; the secondary stat is added only when filled in.
+      function currentInputs() {
+        const baseStat = parseInt(
+          document.getElementById("baseStat").value,
+          10,
+        );
+        const secRaw = document.getElementById("secStat").value.trim();
+        const secStat = secRaw === "" ? null : parseInt(secRaw, 10);
+        const base = [baseStat],
+          rates = [CATS[document.getElementById("statType").value]];
+        if (secStat !== null) {
+          base.push(secStat);
+          rates.push(CATS[document.getElementById("secType").value]);
+        }
+        return {
+          baseStat,
+          secStat,
+          base,
+          rates,
+          L: parseInt(document.getElementById("targetLevel").value, 10),
+        };
+      }
+      const hasSecondary = () =>
+        document.getElementById("secStat").value.trim() !== "";
+      const validInputs = (i) =>
+        !isNaN(i.baseStat) &&
+        i.baseStat >= 1 &&
+        (i.secStat === null || (!isNaN(i.secStat) && i.secStat >= 1));
+
+      // Show the perfect stat for the chosen level as a hint in each owned row.
+      function refreshOwnedHints() {
+        const inp = currentInputs();
+        const chain = validInputs(inp)
+          ? perfectChain(inp.base, inp.rates, 10)
+          : null;
+        const sec = hasSecondary();
+        ownedList.querySelectorAll(".owned-row").forEach((row) => {
+          const lvl = parseInt(row.querySelector(".own-lvl").value, 10);
+          row.querySelector(".own-stat").placeholder = chain
+            ? `Primary (P${lvl} = ${chain[lvl][0]})`
+            : "Primary stat";
+          const secInput = row.querySelector(".own-sec");
+          secInput.classList.toggle("hidden", !sec);
+          secInput.placeholder =
+            chain && sec
+              ? `Secondary (P${lvl} = ${chain[lvl][1]})`
+              : "Secondary stat";
+          row.querySelector(".own-stat").classList.toggle("col-span-4", !sec);
+          row.querySelector(".own-stat").classList.toggle("col-span-2", sec);
+        });
+        ownedEmpty.classList.toggle("hidden", ownedList.children.length > 0);
+      }
+
+      function addOwnedRow(lvl = 2, stat = "", qty = 1, secStat = "") {
+        const row = document.createElement("div");
+        row.className = "owned-row grid grid-cols-12 gap-2 items-center";
+        const lvlOptions = Array.from({ length: 9 }, (_, i) => i + 2)
+          .map(
+            (l) =>
+              `<option value="${l}" ${l === lvl ? "selected" : ""}>Level ${l}</option>`,
+          )
+          .join("");
+        const inputCls =
+          "w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-3 text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500";
+        row.innerHTML = `
+                <select class="own-lvl col-span-4 ${inputCls}">${lvlOptions}</select>
+                <input type="number" min="1" class="own-stat col-span-4 ${inputCls}" value="${stat}" aria-label="Owned item primary stat">
+                <input type="number" min="1" class="own-sec hidden col-span-2 ${inputCls}" value="${secStat}" aria-label="Owned item secondary stat">
+                <input type="number" min="1" class="own-qty col-span-3 ${inputCls}" value="${qty}" aria-label="Quantity" title="Quantity">
+                <button type="button" class="own-del col-span-1 text-gray-500 hover:text-red-400 text-lg" title="Remove">✕</button>
+            `;
+        row.querySelector(".own-del").addEventListener("click", () => {
+          row.remove();
+          refreshOwnedHints();
+        });
+        row
+          .querySelector(".own-lvl")
+          .addEventListener("change", refreshOwnedHints);
+        ownedList.appendChild(row);
+        refreshOwnedHints();
+      }
+
+      // Owned items must have the same number of stats as the base (the engine skips mismatches).
+      function readOwned() {
+        const owned = [],
+          sec = hasSecondary();
+        ownedList.querySelectorAll(".owned-row").forEach((row) => {
+          const lvl = parseInt(row.querySelector(".own-lvl").value, 10);
+          const stat = parseInt(row.querySelector(".own-stat").value, 10);
+          const secStat = parseInt(row.querySelector(".own-sec").value, 10);
+          const qty = parseInt(row.querySelector(".own-qty").value, 10);
+          if (isNaN(stat) || stat < 1 || isNaN(qty) || qty < 1) return;
+          if (sec && (isNaN(secStat) || secStat < 0)) return;
+          owned.push({ lvl, s: sec ? [stat, secStat] : [stat], qty });
+        });
+        return owned;
+      }
+
+      document
+        .getElementById("addOwnedBtn")
+        .addEventListener("click", () => addOwnedRow());
+      ["baseStat", "statType", "secStat", "secType"].forEach((id) =>
+        document
+          .getElementById(id)
+          .addEventListener("input", refreshOwnedHints),
+      );
+      refreshOwnedHints();
+
+      // --- SOLVER CALL ---
+
+      async function findOptimalPath(base, rates, L, owned) {
+        await new Promise((r) => setTimeout(r, 20)); // let the loader paint
+        return plan(base, rates, L, { owned });
+      }
+
+      // --- GUIDE GENERATOR (uses engine's steps()) ---
+
+      function generateCraftingGuide(result, L) {
+        const { tree, chain, used, owned } = result;
+        const groups = steps(tree, chain);
+        const guide = [];
+
+        const prep = [
+          `Collect <span class="text-emerald-400 font-bold">${tree.cost}</span> x P1 (Level 1 Items).`,
+        ];
+        (used || []).forEach((u, j) => {
+          if (u > 0)
+            prep.push(
+              `Use <span class="text-sky-400 font-bold">${u}x Owned L${owned[j].lvl}</span> (Stat: ${owned[j].s.join(" / ")}) from inventory.`,
+            );
+        });
+        prep.push(
+          `<span class="text-gray-500 text-xs">Gold needed in total: ${fmt(tree.gold)}</span>`,
+        );
+        guide.push({ title: "Step 1: Preparation", html: prep.join("<br>") });
+
+        let stepNo = 2;
+        for (let lvl = 2; lvl <= L; lvl++) {
+          const tierGroups = groups.filter((g) => g.lvl === lvl);
+          if (!tierGroups.length) continue;
+
+          const lines = [];
+          tierGroups.forEach((g) => {
+            const color = g.perfect ? "text-emerald-400" : "text-yellow-400";
+            const name = g.perfect ? `P${lvl}` : `Special I${lvl}`;
+            const statNote = g.perfect ? "" : ` (Stat: ${g.s.join(" / ")})`;
+            lines.push(
+              `Craft <span class="${color} font-bold">${g.times}x ${name}</span>${statNote}`,
+            );
+            lines.push(
+              `<span class="text-gray-500 text-xs ml-4">Recipe: ${createItemSpan(g.b, chain)} + ${createItemSpan(g.m, chain)} · ${fmt((GOLD[lvl] || 0) * g.times)} gold · ${CHANCE[lvl]}% success</span>`,
+            );
+          });
+
+          guide.push({
+            title: `Step ${stepNo++}: Tier ${lvl} Crafting`,
+            html: lines.join("<br>"),
+          });
+        }
+        return guide;
+      }
+
+      // --- UI CONTROLLER ---
+
+      const dom = {
+        btn: document.getElementById("calculateBtn"),
+        btnText: document.getElementById("btnText"),
+        loader: document.getElementById("btnLoader"),
+        results: document.getElementById("resultsContainer"),
+        tableBody: document.getElementById("resultsTableBody"),
+        guideContainer: document.getElementById("guideContainer"),
+        ladderBody: document.getElementById("ladderBody"),
+        summaryStatLabel: document.getElementById("summaryStatLabel"),
+        summaryStat: document.getElementById("summaryStat"),
+        summaryCost: document.getElementById("summaryCost"),
+        summaryCostSub: document.getElementById("summaryCostSub"),
+        summarySavings: document.getElementById("summarySavings"),
+        summarySavingsSub: document.getElementById("summarySavingsSub"),
+      };
+
+      dom.btn.addEventListener("click", async () => {
+        const inp = currentInputs();
+
+        if (!validInputs(inp)) {
+          alert(
+            "Please enter a valid base stat (and secondary stat, if used).",
+          );
+          return;
+        }
+
+        dom.btn.disabled = true;
+        dom.btn.classList.add("opacity-75", "cursor-not-allowed");
+        dom.btnText.textContent = "Analyzing...";
+        dom.loader.classList.remove("hidden");
+        dom.results.classList.add("hidden");
+
+        try {
+          const result = await findOptimalPath(
+            inp.base,
+            inp.rates,
+            inp.L,
+            readOwned(),
+          );
+          renderResults(result, inp.L);
+        } catch (e) {
+          console.error(e);
+          alert("An error occurred during calculation.");
+        } finally {
+          dom.btn.disabled = false;
+          dom.btn.classList.remove("opacity-75", "cursor-not-allowed");
+          dom.btnText.textContent = "Calculate Optimal Path";
+          dom.loader.classList.add("hidden");
+        }
+      });
+
+      function renderLadder(result) {
+        dom.ladderBody.innerHTML = "";
+        result.ladder.forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.className = "border-b border-gray-800";
+          const saved = row.cost != null && row.cost < row.standard;
+          tr.innerHTML = `
+                    <td class="p-3 font-bold text-emerald-500">P${row.lvl}</td>
+                    <td class="p-3 text-right">${result.chain[row.lvl].join(" / ")}</td>
+                    <td class="p-3 text-right ${saved ? "text-emerald-400 font-bold" : ""}">${row.cost ?? "-"}</td>
+                    <td class="p-3 text-right text-gray-500">${row.standard}</td>
+                    <td class="p-3 text-right text-gray-400">${row.gold != null ? fmt(row.gold) : "-"}</td>
+                    <td class="p-3 text-right text-gray-400">${row.lvl === 1 ? "-" : CHANCE[row.lvl] + "%"}</td>
+                `;
+          dom.ladderBody.appendChild(tr);
+        });
+      }
+
+      function renderResults(result, L) {
+        dom.tableBody.innerHTML = "";
+        dom.guideContainer.innerHTML = "";
+
+        const { tree, chain } = result;
+        dom.summaryStatLabel.textContent = `Target Stat (P${L})`;
+        renderLadder(result);
+
+        if (!tree) {
+          dom.results.classList.remove("hidden");
+          dom.tableBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-400">Could not find a valid path to P${L} with these stats.</td></tr>`;
+          return;
+        }
+
+        // 1. Render Main Table (the base-item chain up to the target)
+        getSpine(tree).forEach((node) => {
+          const tr = document.createElement("tr");
+          tr.className =
+            "border-b border-gray-800 hover:bg-gray-800/30 transition-colors";
+
+          const perfect = isPerfect(node, chain);
+          const tierColor =
+            node.kind === "own"
+              ? "text-sky-400"
+              : perfect
+                ? "text-emerald-500"
+                : "text-yellow-400";
+          let recipeHtml =
+            node.kind === "own"
+              ? '<span class="text-gray-500">From inventory</span>'
+              : "-";
+          if (node.kind === "make") {
+            recipeHtml = `${createItemSpan(node.b, chain)} <span class="text-gray-600 mx-1">+</span> ${createItemSpan(node.m, chain)}`;
+          }
+
+          tr.innerHTML = `
+                    <td class="p-4 font-bold ${tierColor}">${labelOf(node, chain)}</td>
+                    <td class="p-4">${recipeHtml}</td>
+                    <td class="p-4 text-right text-gray-300 font-bold">${statText(node)}</td>
+                    <td class="p-4 text-right text-gray-400">${node.cost}</td>
+                `;
+          dom.tableBody.appendChild(tr);
+
+          // Sub-row: how to make an imperfect material
+          if (
+            node.kind === "make" &&
+            node.m.kind === "make" &&
+            !isPerfect(node.m, chain)
+          ) {
+            const ing = node.m;
+            const subTr = document.createElement("tr");
+            subTr.className = "bg-gray-900/40 border-b border-gray-800/50";
+            subTr.innerHTML = `
+                        <td colspan="4" class="px-4 py-2">
+                            <div class="flex flex-col gap-1 pl-4 border-l-2 border-yellow-500/20">
+                                <div class="flex items-center gap-2 text-xs flex-wrap">
+                                    <span class="text-yellow-400 font-bold">↳ Make ${labelOf(ing, chain)}:</span>
+                                    <span class="text-gray-400">Combine</span>
+                                    ${createItemSpan(ing.b, chain)}
+                                    <span class="text-gray-600">+</span>
+                                    ${createItemSpan(ing.m, chain)}
+                                    <span class="text-gray-500">(Stat: ${statText(ing)})</span>
+                                </div>
+                            </div>
+                        </td>
+                    `;
+            dom.tableBody.appendChild(subTr);
+          }
+        });
+
+        // 2. Render Guide
+        generateCraftingGuide(result, L).forEach((step) => {
+          const div = document.createElement("div");
+          div.className =
+            "relative pl-6 pb-2 border-l border-gray-700 last:border-0";
+          div.innerHTML = `
+                    <div class="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-blue-500 border-2 border-gray-900"></div>
+                    <h4 class="font-bold text-white mb-1">${step.title}</h4>
+                    <div class="text-gray-300 leading-relaxed">${step.html}</div>
+                `;
+          dom.guideContainer.appendChild(div);
+        });
+
+        // 3. Update Summary
+        const standardCost = result.standard;
+        const optimizedCost = tree.cost;
+        const savings = standardCost - optimizedCost;
+        const pct = Math.round((savings / standardCost) * 100);
+        const ownedUsed = (result.used || []).reduce((a, b) => a + b, 0);
+
+        dom.summaryStat.textContent = chain[L].join(" / ");
+        document.getElementById("summaryStatSub").textContent =
+          chain[L].length > 1
+            ? `Primary ${chain[L][0]} · Secondary ${chain[L][1]}`
+            : "Primary";
+        dom.summaryCost.textContent = optimizedCost;
+        dom.summaryCostSub.textContent =
+          `Optimized Cost · ${fmt(tree.gold)} gold (standard ${fmt(result.standardGold)})` +
+          (ownedUsed
+            ? ` · ${ownedUsed} owned item${ownedUsed > 1 ? "s" : ""} used`
+            : "");
+        dom.summarySavingsSub.textContent = `vs Standard (${standardCost})`;
+
+        if (savings > 0) {
+          dom.summarySavings.innerHTML = `${savings} <span class="text-sm text-emerald-500">(${pct}%)</span>`;
+          dom.summarySavings.className =
+            "text-2xl font-bold text-emerald-400 font-mono";
+        } else {
+          dom.summarySavings.textContent = "0 (0%)";
+          dom.summarySavings.className =
+            "text-2xl font-bold text-gray-500 font-mono";
+        }
+
+        dom.results.classList.remove("hidden");
+      }
+    </script>
+  </body>
+</html>
