@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <title>Odyssey Station</title>
-    <link rel="icon" href="img/station-banner.png" sizes="any" />
+    <link rel="icon" href="img/favicon.ico?v=1" sizes="any" />
     <link rel="stylesheet" href="style.css?v=3" />
   </head>
 
@@ -208,6 +208,10 @@
         <img src="img/refinecalculator.png" />Refine Calculator
       </button>
 
+      <button type="button" class="home_btn" onclick="runExperimentalRefineCalc()">
+        <img src="img/refinecalculator-experimental.png" />Experimental Refinement Calculator
+      </button>
+
       <button type="button" class="home_btn" onclick="runPotionCalc()">
         <img src="img/potioncalculator.png" />Potion Calculator
       </button>
@@ -230,6 +234,7 @@
           window.open("", "_blank");
         }
 
+        //Replace with bottom function once it's tested
         function runRefineCalc() {
           //Working Progress
           window.open("(working_progress)_refiner.html", "_blank");
@@ -238,6 +243,12 @@
         function runPotionCalc() {
           //We have
           window.open("potion-sync-calculator.html", "_blank");
+        }
+
+        //Remove once it's well-reviewed
+        function runExperimentalRefineCalc() {
+          //New Version v2.4
+          window.open("refinerv2.5/index.html", "_blank");
         }
       </script>
     </div>

@@ -1,0 +1,242 @@
+Item image file names for the refine calculator
+
+Save each image as a PNG in this folder (img/items) with the name shown.
+Square images with a clear background look best: 32x32 or 64x64 for pixel art.
+Any item without an image keeps its drawn icon.
+
+Abyssal Edge                abyssal-edge.png
+Abyssal Pincer              abyssal-pincer.png
+Aggressive Amulet           aggressive-amulet.png
+Air Emerald Ring            air-emerald-ring.png
+Air Gold Ring               air-gold-ring.png
+Air Iron Ring               air-iron-ring.png
+Air Platinum Ring           air-platinum-ring.png
+Ancient Shield              ancient-shield.png
+Attack Emerald Ring         attack-emerald-ring.png
+Attack Gold Ring            attack-gold-ring.png
+Attack Iron Ring            attack-iron-ring.png
+Attack Platinum Ring        attack-platinum-ring.png
+Azurite Axe                 azurite-axe.png
+Azurite Chestplate          azurite-chestplate.png
+Azurite Greaves             azurite-greaves.png
+Azurite Helmet              azurite-helmet.png
+Azurite Pickaxe             azurite-pickaxe.png
+Azurite Shoes               azurite-shoes.png
+Basic Gloves                basic-gloves.png
+Basic Ring                  basic-ring.png
+Blue Shield                 blue-shield.png
+Bogsteel Chestplate         bogsteel-chestplate.png
+Bogsteel Greaves            bogsteel-greaves.png
+Bogsteel Helmet             bogsteel-helmet.png
+Bogsteel Shield             bogsteel-shield.png
+Bogsteel Shoes              bogsteel-shoes.png
+Brutal Amulet               brutal-amulet.png
+Brutal Staff                brutal-staff.png
+Bunny Ears                  bunny-ears.png
+Burning Dagger              burning-dagger.png
+Bycocket                    bycocket.png
+Caster Staff                caster-staff.png
+Chainmail Shirt             chainmail-shirt.png
+Chaosweaver                 chaosweaver.png
+Chocolate Shield            chocolate-shield.png
+Cleaver                     cleaver.png
+Club                        club.png
+Cool Stick                  cool-stick.png
+Copper Mining Necklace      copper-mining-necklace.png
+Copper Pickaxe              copper-pickaxe.png
+Copper Sword                copper-sword.png
+Crit Damage Emerald Ring    crit-damage-emerald-ring.png
+Crit Damage Gold Ring       crit-damage-gold-ring.png
+Crit Damage Iron Ring       crit-damage-iron-ring.png
+Crit Damage Platinum Ring   crit-damage-platinum-ring.png
+Crit Emerald Ring           crit-emerald-ring.png
+Crit Gold Ring              crit-gold-ring.png
+Crit Iron Ring              crit-iron-ring.png
+Crit Platinum Ring          crit-platinum-ring.png
+Dark Blue Cloak             dark-blue-cloak.png
+Dark Crown                  dark-crown.png
+Deadly Amulet               deadly-amulet.png
+Draculas Cloak              draculas-cloak.png
+Drakespine Blade            drakespine-blade.png
+Duststrike                  duststrike.png
+Earth Emerald Ring          earth-emerald-ring.png
+Earth Gold Ring             earth-gold-ring.png
+Earth Iron Ring             earth-iron-ring.png
+Earth Platinum Ring         earth-platinum-ring.png
+Earth Staff                 earth-staff.png
+Earthshaper                 earthshaper.png
+Elite Gloves                elite-gloves.png
+Emerald Ring                emerald-ring.png
+Energetic Amulet            energetic-amulet.png
+Expert Staff                expert-staff.png
+Falcon Shield               falcon-shield.png
+Fedora                      fedora.png
+Fire Emerald Ring           fire-emerald-ring.png
+Fire Gold Ring              fire-gold-ring.png
+Fire Iron Ring              fire-iron-ring.png
+Fire Platinum Ring          fire-platinum-ring.png
+Flameguard Chestplate       flameguard-chestplate.png
+Flameguard Greaves          flameguard-greaves.png
+Flameguard Helmet           flameguard-helmet.png
+Flameguard Shield           flameguard-shield.png
+Flameguard Shoes            flameguard-shoes.png
+Flat Emerald Ring           flat-emerald-ring.png
+Flat Gold Ring              flat-gold-ring.png
+Flat Iron Ring              flat-iron-ring.png
+Flat Platinum Ring          flat-platinum-ring.png
+Forestguard Chestplate      forestguard-chestplate.png
+Forestguard Greaves         forestguard-greaves.png
+Forestguard Helmet          forestguard-helmet.png
+Forestguard Shield          forestguard-shield.png
+Forestguard Shoes           forestguard-shoes.png
+Frostcurse                  frostcurse.png
+Frostguard Chestplate       frostguard-chestplate.png
+Frostguard Greaves          frostguard-greaves.png
+Frostguard Helmet           frostguard-helmet.png
+Frostguard Shield           frostguard-shield.png
+Frostguard Shoes            frostguard-shoes.png
+Frostheart Claymore         frostheart-claymore.png
+Ghostweave Sword            ghostweave-sword.png
+Gilded Dominion             gilded-dominion.png
+Glasses                     glasses.png
+Glutton's Scepter           gluttons-scepter.png
+Goblin Mace                 goblin-mace.png
+Goblin Shield               goblin-shield.png
+Gold Boots                  gold-boots.png
+Gold Chestplate             gold-chestplate.png
+Gold Greaves                gold-greaves.png
+Gold Helmet                 gold-helmet.png
+Gold Mining Necklace        gold-mining-necklace.png
+Gold Pickaxe                gold-pickaxe.png
+Gold Ring                   gold-ring.png
+Gold Sword                  gold-sword.png
+Great Mana Skull            great-mana-skull.png
+Horn Dancer                 horn-dancer.png
+Horror Mask                 horror-mask.png
+Hungry Blade                hungry-blade.png
+Ice Sword                   ice-sword.png
+Infernal Brand              infernal-brand.png
+Iron Bucket                 iron-bucket.png
+Iron Mace                   iron-mace.png
+Iron Pickaxe                iron-pickaxe.png
+Iron Sword                  iron-sword.png
+Kitsune Mask                kitsune-mask.png
+Lantern                     lantern.png
+Learner Staff               learner-staff.png
+Lifebuoy                    lifebuoy.png
+Liora's Necklace            lioras-necklace.png
+Long Sleeve Shirt           long-sleeve-shirt.png
+Lucky Amulet                lucky-amulet.png
+Lucky Hat                   lucky-hat.png
+Magic Loafers               magic-loafers.png
+Mana Emerald Ring           mana-emerald-ring.png
+Mana Gold Ring              mana-gold-ring.png
+Mana Iron Ring              mana-iron-ring.png
+Mana Platinum Ring          mana-platinum-ring.png
+Mana Skull                  mana-skull.png
+Mindshatter                 mindshatter.png
+Mining Helmet               mining-helmet.png
+Molten Axe                  molten-axe.png
+Molten Sword                molten-sword.png
+Mountainheart               mountainheart.png
+Mystery Mask                mystery-mask.png
+Nightfang                   nightfang.png
+Nunchaku                    nunchaku.png
+Ocean Amulet                ocean-amulet.png
+Pink Shield                 pink-shield.png
+Pirate Hat                  pirate-hat.png
+Platinum Boots              platinum-boots.png
+Platinum Chestplate         platinum-chestplate.png
+Platinum Dagger             platinum-dagger.png
+Platinum Greaves            platinum-greaves.png
+Platinum Helmet             platinum-helmet.png
+Platinum Mining Necklace    platinum-mining-necklace.png
+Platinum Pickaxe            platinum-pickaxe.png
+Platinum Ring               platinum-ring.png
+Platinum Shield             platinum-shield.png
+Platinum Sword              platinum-sword.png
+Police Hat                  police-hat.png
+Purple Cloak                purple-cloak.png
+Purpurite Chestplate        purpurite-chestplate.png
+Purpurite Greaves           purpurite-greaves.png
+Purpurite Helmet            purpurite-helmet.png
+Purpurite Pickaxe           purpurite-pickaxe.png
+Purpurite Shoes             purpurite-shoes.png
+Purpurite Sword             purpurite-sword.png
+Ray's Axe                   rays-axe.png
+Rays Cleaver                rays-cleaver.png
+Red Gloves                  red-gloves.png
+Reinforced Shield           reinforced-shield.png
+Resilient Amulet            resilient-amulet.png
+Rhino Shield                rhino-shield.png
+Sandals                     sandals.png
+Santa Hat                   santa-hat.png
+Scythe                      scythe.png
+Serpent's Kiss              serpents-kiss.png
+Serpentine Amulet           serpentine-amulet.png
+Shackle                     shackle.png
+Shirt                       shirt.png
+Shroom Seeker               shroom-seeker.png
+Silver Batons               silver-batons.png
+Silver Chestplate           silver-chestplate.png
+Silver Dagger               silver-dagger.png
+Silver Greaves              silver-greaves.png
+Silver Helmet               silver-helmet.png
+Silver Pickaxe              silver-pickaxe.png
+Silver Sword                silver-sword.png
+Simple Wand                 simple-wand.png
+Sleepy Wizard Hat           sleepy-wizard-hat.png
+Slime Wrath                 slime-wrath.png
+Snake Gloves                snake-gloves.png
+Soldier Boots               soldier-boots.png
+Soldier Chestplate          soldier-chestplate.png
+Soldier Greaves             soldier-greaves.png
+Soldier Helmet              soldier-helmet.png
+Soldier Shield              soldier-shield.png
+Soldier Sword               soldier-sword.png
+Soulharvest Scythe          soulharvest-scythe.png
+Starcutter                  starcutter.png
+Stinglash                   stinglash.png
+Sun Amulet                  sun-amulet.png
+Sunhat                      sunhat.png
+Telescope                   telescope.png
+Terra Amulet                terra-amulet.png
+The All-Seeing Blade        the-all-seeing-blade.png
+The Devourer                the-devourer.png
+The Last Laugh              the-last-laugh.png
+Three Fates                 three-fates.png
+Tidecaller                  tidecaller.png
+Tidewoven Blade             tidewoven-blade.png
+Torch                       torch.png
+Trident                     trident.png
+Turtle Shell                turtle-shell.png
+Vamp Blade                  vamp-blade.png
+Vamp Blade +1               vamp-blade-plus-1.png
+Vamp Blade +2               vamp-blade-plus-2.png
+Volcanic Boots              volcanic-boots.png
+Volcanic Chestplate         volcanic-chestplate.png
+Volcanic Greaves            volcanic-greaves.png
+Volcanic Helmet             volcanic-helmet.png
+Volcanic Shield             volcanic-shield.png
+Volcanic Sword              volcanic-sword.png
+Warfin                      warfin.png
+Warm Boots                  warm-boots.png
+Water Emerald Ring          water-emerald-ring.png
+Water Gold Ring             water-gold-ring.png
+Water Iron Ring             water-iron-ring.png
+Water Platinum Ring         water-platinum-ring.png
+Wind Amulet                 wind-amulet.png
+Windguard Chestplate        windguard-chestplate.png
+Windguard Greaves           windguard-greaves.png
+Windguard Helmet            windguard-helmet.png
+Windguard Shield            windguard-shield.png
+Windguard Shoes             windguard-shoes.png
+Witches Broom               witches-broom.png
+Witches Hat                 witches-hat.png
+Wizard Hat                  wizard-hat.png
+Wooden Chestplate           wooden-chestplate.png
+Wooden Greaves              wooden-greaves.png
+Wooden Helmet               wooden-helmet.png
+Wooden Shield               wooden-shield.png
+Wooden Shoes                wooden-shoes.png
+Wooden Sword                wooden-sword.png

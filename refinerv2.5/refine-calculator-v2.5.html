@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Refine calculator</title>
+    <meta
+      name="claude:search"
+      content="A refining planner for the game Pixel Odyssey, made for the fan site Odyssey Station. Pick an item and a target level, add refined copies you own, and it finds the cheapest refines, then walks through them one step at a time with a counter, a next step button and saved progress. Tan and cream retro pixel look with a game-style refine card."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="img/favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+    />
+    <style>
+      /* ===== Change your colours here ===== */
+      :root {
+        color-scheme: light;
+        --page: tan;
+        --panel: #fffaf5;
+        --bg: #f7efe8;
+        --ink: #2a1220;
+        --mute: #573a46;
+        --line: #a67c52;
+        --dark: #3b2a1a;
+        --button: #ffd23f;
+        --perfect: #1f6b3a;
+        --partial: #8a4b00;
+        --own: #1d4f91;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          21px/1.3 VT323,
+          ui-monospace,
+          monospace;
+        font-variant-numeric: tabular-nums;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Press Start 2P", monospace;
+        font-weight: 400;
+        line-height: 1.4;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(20px, 3.4vw, 30px);
+      }
+      h2 {
+        font-size: clamp(14px, 2vw, 18px);
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 12px;
+      }
+      p {
+        margin: 0;
+      }
+      .mute {
+        color: var(--mute);
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 3px solid var(--dark);
+        border-radius: 6px;
+        padding: 16px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        min-height: 44px;
+        border: 2px solid var(--line);
+        border-radius: 4px;
+        background: var(--bg);
+        padding: 4px 12px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #fff;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button[aria-pressed="true"] {
+        background: var(--button);
+        border-color: var(--dark);
+      }
+      :focus-visible {
+        outline: 3px solid var(--own);
+        outline-offset: 2px;
+      }
+      a {
+        color: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .ico {
+        display: block;
+        object-fit: contain;
+        image-rendering: pixelated;
+        shape-rendering: crispEdges;
+      }
+      .ico.big {
+        image-rendering: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      .top {
+        background: #2b3270 url(img/station-banner.png) center 18% / cover;
+        height: clamp(110px, 17vw, 190px);
+        image-rendering: pixelated;
+        border-bottom: 3px solid var(--dark);
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 20px 16px;
+      }
+      .head > div {
+        flex: 1 1 300px;
+      }
+      .head > a {
+        margin-left: auto;
+      }
+      .beta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg);
+        border: 3px dashed var(--dark);
+        border-radius: 6px;
+        padding: 10px 16px;
+        margin-bottom: 16px;
+      }
+      .beta p {
+        flex: 1 1 300px;
+      }
+      .beta strong {
+        font-weight: 400;
+        background: var(--button);
+        padding: 1px 8px;
+        border-radius: 3px;
+        margin-right: 6px;
+      }
+      .fbs {
+        justify-self: center;
+        align-self: center;
+      }
+      #fb {
+        width: min(560px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+        color: var(--ink);
+        padding: 20px;
+      }
+      #fb::backdrop {
+        background: #2a1220b3;
+      }
+      #fb form,
+      #fbDone {
+        display: grid;
+        gap: 12px;
+      }
+      #fb h2 {
+        margin: 0;
+      }
+      #fb label {
+        display: grid;
+        gap: 4px;
+      }
+      #fb textarea,
+      #fb input {
+        width: 100%;
+        color: var(--ink);
+      }
+      #fb textarea {
+        font: inherit;
+        min-height: 130px;
+        resize: vertical;
+        border: 2px solid var(--line);
+        border-radius: 4px;
+        background: var(--bg);
+        padding: 8px 12px;
+      }
+      #fb .mute {
+        font-size: 18px;
+      }
+      #fbErr {
+        border: 2px solid #a02f22;
+        border-radius: 4px;
+        padding: 8px 12px;
+        color: #8c1f14;
+      }
+      #fb .row {
+        justify-content: flex-end;
+      }
+      .setup {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 16px;
+        align-items: start;
+      }
+      #list {
+        height: 300px;
+        overflow-y: auto;
+        border: 2px solid var(--line);
+        border-radius: 4px;
+        background: var(--bg);
+        margin-top: 8px;
+      }
+      #list button {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 0 10px;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px solid #e4d3c0;
+        border-radius: 0;
+        align-items: center;
+        line-height: 1.1;
+        padding: 6px 10px;
+      }
+      #list small {
+        grid-column: 2;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      #list .ico {
+        grid-row: span 2;
+      }
+      #find {
+        width: 100%;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .pick .ico {
+        background: var(--bg);
+        border: 3px solid var(--dark);
+        border-radius: 4px;
+        padding: 6px;
+      }
+      .pick strong {
+        font:
+          400 clamp(14px, 2vw, 18px)/1.4 "Press Start 2P",
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0 0 16px;
+      }
+      legend {
+        padding: 0 0 4px;
+        color: var(--mute);
+      }
+      #levels button {
+        min-width: 46px;
+        padding: 4px 6px;
+      }
+      .check {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        padding-right: 12px;
+      }
+      .check input {
+        width: 22px;
+        min-height: 22px;
+        height: 22px;
+        accent-color: var(--dark);
+      }
+      .own {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: end;
+        padding: 8px 0;
+        border-top: 1px solid #e4d3c0;
+      }
+      .own label,
+      .cust label {
+        display: grid;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .own input,
+      .cust input {
+        width: 84px;
+        color: var(--ink);
+        font-size: 21px;
+      }
+      .own select,
+      .cust select {
+        color: var(--ink);
+        font-size: 21px;
+      }
+      .cust {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 820px) {
+        .setup {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #list {
+          height: 220px;
+        }
+      }
+    </style>
+    <div
+      class="top"
+      role="img"
+      aria-label="Pixel art of the Odyssey Station railway platform at sunset"
+    ></div>
+    <main class="wrap">
+      <div id="planner">
+        <div class="head">
+          <div>
+            <h1>Refine calculator</h1>
+            <p class="mute">
+              Pick an item and a level to get the cheapest plan, then follow it
+              one step at a time.
+            </p>
+          </div>
+          <a
+            href="https://pixel-odyssey-station.github.io/odyssey-station.github.io/"
+            >Back to Odyssey Station</a
+          >
+        </div>
+        <div class="beta">
+          <p>
+            <strong>Experimental</strong>This calculator is still being tested.
+            Check the in-game preview before you refine, and tell us if
+            something looks wrong.
+          </p>
+          <button data-fb>Send feedback</button>
+        </div>
+        <div class="setup">
+          <section class="panel" aria-labelledby="h-item">
+            <h2 id="h-item">Item</h2>
+            <input
+              id="find"
+              type="search"
+              placeholder="Search items or stats"
+              aria-label="Search items or stats"
+              autocomplete="off"
+            />
+            <div id="list"></div>
+            <button id="customBtn" style="margin-top: 8px; width: 100%">
+              Enter stats by hand
+            </button>
+          </section>
+          <section class="panel" aria-label="Plan settings">
+            <div class="pick" id="pick"></div>
+            <div id="custom" hidden></div>
+            <fieldset>
+              <legend>Refine to</legend>
+              <div class="row" id="levels"></div>
+            </fieldset>
+            <fieldset id="needBox">
+              <legend>Stats that must be perfect</legend>
+              <div class="row" id="need"></div>
+            </fieldset>
+            <fieldset id="shineBox">
+              <legend>Finish</legend>
+              <div class="row">
+                <button id="plain">Perfect stats</button
+                ><button id="shine">Perfect and shining</button>
+              </div>
+            </fieldset>
+            <fieldset style="margin: 0">
+              <legend>Refined copies you already have</legend>
+              <div id="owned"></div>
+              <button id="addOwned">Add a copy</button>
+            </fieldset>
+          </section>
+        </div>
+
+        <style>
+          .sum {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin: 16px 0;
+            padding: 0;
+            background: var(--dark);
+            color: #fffaf5;
+          }
+          .sum div {
+            padding: 16px;
+            border-left: 2px solid #6b5138;
+          }
+          .sum div:first-child {
+            border: 0;
+          }
+          .sum b {
+            display: block;
+            font:
+              400 clamp(16px, 2.6vw, 26px)/1.5 "Press Start 2P",
+              monospace;
+            overflow-wrap: anywhere;
+          }
+          .sum div:first-child b {
+            color: var(--button);
+          }
+          .sum span {
+            color: #ead9c4;
+          }
+          @media (max-width: 700px) {
+            .sum {
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .sum div:nth-child(3) {
+              border-left: 0;
+            }
+            .sum div:nth-child(n + 3) {
+              border-top: 2px solid #6b5138;
+            }
+          }
+          #msg {
+            padding: 16px 0;
+          }
+          .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+          }
+          .bar h2 {
+            margin: 0;
+          }
+          .step {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+          }
+          .step header {
+            background: var(--dark);
+            color: #fffaf5;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+          }
+          .step header span {
+            font-size: 24px;
+            color: var(--button);
+            white-space: nowrap;
+          }
+          .bench {
+            display: grid;
+            grid-template-columns:
+              minmax(0, 1fr) 20px minmax(0, 1fr)
+              24px minmax(0, 1fr);
+            gap: 4px;
+            padding: 14px 10px 8px;
+            text-align: center;
+            flex: 1;
+          }
+          .bench > i {
+            font-style: normal;
+            font-size: 30px;
+            line-height: 66px;
+            color: var(--mute);
+          }
+          .slot .box {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 4px;
+            border: 3px solid var(--c, var(--dark));
+            border-radius: 4px;
+            background: var(--bg);
+            position: relative;
+            display: grid;
+            place-items: center;
+          }
+          .slot .box b {
+            position: absolute;
+            right: -7px;
+            bottom: -9px;
+            background: var(--c, var(--dark));
+            color: #fff;
+            font-weight: 400;
+            font-size: 19px;
+            line-height: 1;
+            padding: 2px 5px;
+            border-radius: 3px;
+          }
+          .slot em {
+            display: block;
+            font-style: normal;
+            font-size: 18px;
+            color: var(--c, var(--dark));
+            margin-top: 9px;
+            line-height: 1.1;
+          }
+          .slot p {
+            font-size: 18px;
+            line-height: 1.15;
+          }
+          .perfect {
+            --c: var(--perfect);
+          }
+          .partial {
+            --c: var(--partial);
+          }
+          .owned {
+            --c: var(--own);
+          }
+          .foot {
+            border-top: 2px dashed var(--line);
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            justify-content: space-between;
+            align-items: center;
+          }
+          .count {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+          .count button {
+            width: 44px;
+            padding: 0;
+            font-size: 26px;
+          }
+          .count output {
+            min-width: 62px;
+            text-align: center;
+          }
+          .start {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            align-items: center;
+            justify-content: space-between;
+          }
+          .start h2 {
+            margin: 0 0 4px;
+          }
+          .go {
+            background: var(--button);
+            border: 3px solid var(--dark);
+            min-height: 56px;
+            padding: 6px 22px;
+            font-size: 26px;
+          }
+          .go:hover {
+            background: #ffe07a;
+          }
+          #guide {
+            max-width: 680px;
+            margin: 0 auto;
+            padding-block: 24px 56px;
+            min-height: calc(100vh - 190px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 14px;
+          }
+          #guide h2 {
+            margin: 0;
+            font-size: clamp(14px, 2.4vw, 18px);
+            outline: 0;
+          }
+          .gtop {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            justify-content: space-between;
+            align-items: center;
+          }
+          .track {
+            height: 14px;
+            border: 2px solid var(--dark);
+            border-radius: 4px;
+            background: var(--bg);
+            overflow: hidden;
+          }
+          .track i {
+            display: block;
+            height: 100%;
+            background: var(--perfect);
+          }
+          #guide .step header {
+            padding: 16px 18px;
+          }
+          #guide h3 {
+            font-size: clamp(15px, 3vw, 20px);
+          }
+          #guide .step header span {
+            font-size: 32px;
+          }
+          #guide .bench {
+            padding: 28px 14px 18px;
+          }
+          #guide .box {
+            width: 104px;
+            height: 104px;
+            max-width: 100%;
+          }
+          #guide .box .ico {
+            width: 72px;
+            height: 72px;
+          }
+          #guide .box b {
+            font-size: 25px;
+          }
+          #guide .bench > i {
+            font-size: 40px;
+            line-height: 104px;
+          }
+          #guide .slot em,
+          #guide .slot p {
+            font-size: 23px;
+          }
+          #guide .slot em {
+            margin-top: 12px;
+          }
+          #guide .foot {
+            padding: 14px 18px;
+            font-size: 23px;
+          }
+          .shim {
+            margin: 0 18px 16px;
+            padding: 10px 14px;
+            border: 2px solid var(--line);
+            border-radius: 4px;
+            background: var(--bg);
+          }
+          #guide .step header small {
+            display: block;
+            font:
+              22px/1.2 VT323,
+              ui-monospace,
+              monospace;
+            color: #ead9c4;
+            margin-top: 4px;
+          }
+          .nav {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 10px;
+          }
+          .nav .go {
+            grid-column: 3;
+          }
+          .fin {
+            text-align: center;
+            display: grid;
+            gap: 14px;
+            justify-items: center;
+            padding: 36px 16px;
+          }
+          @media (max-width: 520px) {
+            #guide {
+              padding-top: 16px;
+              justify-content: flex-start;
+            }
+            #guide .box {
+              width: 78px;
+              height: 78px;
+            }
+            #guide .box .ico {
+              width: 54px;
+              height: 54px;
+            }
+            #guide .bench > i {
+              font-size: 28px;
+              line-height: 78px;
+            }
+            #guide .bench {
+              padding-inline: 8px;
+            }
+            #guide .slot em,
+            #guide .slot p {
+              font-size: 19px;
+            }
+            #guide .foot {
+              justify-content: center;
+              text-align: center;
+            }
+            .nav {
+              grid-template-columns: 1fr 1fr;
+            }
+            .nav .go {
+              grid-column: auto;
+            }
+            .nav button {
+              padding-inline: 8px;
+            }
+          }
+          #ladder {
+            display: grid;
+            gap: 8px;
+          }
+          .lad {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) minmax(0, 190px);
+            gap: 12px;
+            align-items: center;
+          }
+          .lad div {
+            background: #ead9c4;
+            height: 22px;
+            border-radius: 3px;
+            overflow: hidden;
+          }
+          .lad div i {
+            display: block;
+            height: 100%;
+            background: var(--dark);
+          }
+          .notes {
+            padding-block: 20px 48px;
+            max-width: 75ch;
+          }
+        </style>
+        <div id="msg" role="status" hidden></div>
+        <div id="out" hidden>
+          <section class="panel sum" id="sum" aria-label="Totals"></section>
+          <section class="panel start">
+            <div>
+              <h2 id="startHead"></h2>
+              <p class="mute" id="prog"></p>
+            </div>
+            <div class="row">
+              <button id="reset">Clear progress</button
+              ><button id="start" class="go"></button>
+            </div>
+          </section>
+          <section class="panel" style="margin-top: 16px">
+            <h2>Base items for each perfect level</h2>
+            <p class="mute" id="ladNote" style="margin-bottom: 12px"></p>
+            <div id="ladder"></div>
+          </section>
+        </div>
+        <p class="notes">
+          Costs count each refine once, so failed attempts are not included.
+          Check the in-game preview before you refine. Fan-made and not
+          affiliated with Pixel Odyssey. Solver by the creator of the original
+          refinement calculator.
+        </p>
+      </div>
+      <section id="guide" aria-label="Refining steps" hidden></section>
+    </main>
+    <dialog id="fb" class="panel" aria-labelledby="fbHead">
+      <form id="fbForm">
+        <h2 id="fbHead" tabindex="-1">Send feedback</h2>
+        <label
+          >What went wrong, or what could be better?<textarea
+            id="fbText"
+            maxlength="3000"
+            required
+          ></textarea>
+        </label>
+        <label
+          >Your Discord name, if you would like a reply (optional)<input
+            id="fbWho"
+            maxlength="80"
+            autocomplete="off"
+        /></label>
+        <p class="mute">
+          Also sent, to help find the problem: <span id="fbInfo"></span>
+        </p>
+        <p id="fbErr" role="alert" hidden></p>
+        <div class="row">
+          <button type="button" data-fbclose>Cancel</button
+          ><button id="fbSend" class="go">Send feedback</button>
+        </div>
+      </form>
+      <div id="fbDone" hidden>
+        <h2 tabindex="-1">Thank you!</h2>
+        <p>Your feedback was sent.</p>
+        <div class="row"><button data-fbclose class="go">Close</button></div>
+      </div>
+    </dialog>
+    <script src="refine-data-v2.5.js"></script>
+    <script src="refine-solver-v2.5.js"></script>
+    <script>
+      {
+        /* ===== Feedback email =====
+   Paste your Web3Forms access key between the quotes. Get one at https://web3forms.com
+   The key is safe to have in this file: it does not show your email address. */
+        const FEEDBACK_KEY = "edf6c217-cbaf-4f45-ae83-64b4ddc700a4";
+
+        const $ = (i) => document.getElementById(i),
+          esc = (s) =>
+            String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"),
+          n = (x) => x.toLocaleString("en-US");
+        const WB = { 2: 125, 3: 250, 4: 375, 5: 500 },
+          KEY = "odyssey-refine-v1";
+        const solver = createSolver(),
+          CUSTOM = "Custom item";
+
+        /* ---------- pixel icons, drawn for this site: o outline, a main, b shade, h handle ---------- */
+        const ART = {
+          sword:
+            ".........ooo|........oaao|.......oaabo|......oaabo.|.....oaabo..|.oo.oaabo...|.ohooabo....|..ohhoo.....|..ohhoo.....|.ohoohho....|ohho..oo....|ooo.........",
+          axe: "...ooooo....|..oaaabbo...|..oaaaabho..|..oaaabhho..|...ooohhoo..|.....ohho...|....ohho....|...ohho.....|..ohho......|.ohho.......|ohho........|ooo.........",
+          staff:
+            ".......ooo..|......oaabo.|......oaabo.|......obbbo.|......ohoo..|.....oho....|....oho.....|....oho.....|...oho......|..oho.......|.oho........|.oo.........",
+          helmet:
+            "............|....oooo....|...oaaaao...|..oaaaaabo..|..oaaaaabo..|.oaaaaaabbo.|.oaoooooobo.|.oaohhhhobo.|.oaohhhhobo.|.oabo..obbo.|..ooo..ooo..|............",
+          hat: "............|.....ooo....|....oaabo...|....oaabo...|...oaaabo...|...oaaabbo..|..ohhhhhho..|..oaaaaabo..|.oaaaaaabbo.|oaaaaaaabbbo|.oooooooooo.|............",
+          chest:
+            "............|.ooo....ooo.|oaaoooooobbo|oaaaaaaaabbo|ooaaaaaabboo|..oaaaaabo..|..oaaaaabo..|..ohhhhhho..|..oaaaaabo..|..oaaaaabo..|..oooooooo..|............",
+          legs: "............|..oooooooo..|..ohhhhhho..|..oaaaaabo..|..oaaaaabo..|..oaaoobbo..|..oaao.obbo.|..oaao.obbo.|..oaao.obbo.|..oaao.obbo.|..oooo.oooo.|............",
+          boots:
+            "............|..oooo......|..oaao.oooo.|..oaao.oaao.|..oaao.oaao.|..oaao.oaao.|..oaaoooaao.|.oaaaboaaboo|oaaaabaaaabo|ohhhhohhhhho|ooooooooooo.|............",
+          shield:
+            "............|.oooooooooo.|.oaaaahbbbo.|.oaaaahbbbo.|.oaaaahbbbo.|.ohhhhhhhho.|.oaaaahbbbo.|.oaaaahbbbo.|..oaaahbbo..|...oaahbo...|....oohoo...|......o.....",
+          ring: "............|.....oo.....|....ohho....|....ohho....|...oooooo...|..oaaaabbo..|.oaao..obbo.|.oao....obo.|.oao....obo.|.oaao..obbo.|..oaaabbbo..|...oooooo...",
+          amulet:
+            "..o......o..|.oho....oho.|.oho....oho.|..oho..oho..|..oho..oho..|...ohoooo...|....ohho....|...oaaaao...|...oaaabo...|...oaabbo...|....obbo....|.....oo.....",
+          gloves:
+            "............|...oo.oo....|..oaaoaao...|..oaaoaaoo..|..oaaoaaoao.|..oaaaaaaao.|oo.oaaaaabo.|oaooaaaaabo.|.oaaaaaabbo.|..ooaaabbo..|...ohhhhho..|...oooooo...",
+          pickaxe:
+            "...oooooo...|..oaaaaabo..|.oaoooohaao.|.oo...ohobao|.....ohooobo|....oho..obo|...oho....o.|..oho.......|.oho........|oho.........|oo..........|............",
+          other:
+            "............|.....oo.....|....oaao....|....oaao....|.ooooaaoooo.|.oaaaaaabbo.|..oaaaabbo..|...oaaabo...|..oaaabbbo..|..oaoooobo..|..oo....oo..|............",
+        };
+        const KIND = [
+          [/ring$/i, "ring"],
+          [/amulet|necklace|skull/i, "amulet"],
+          [/pickaxe/i, "pickaxe"],
+          [/glove|seeker|shackle/i, "gloves"],
+          [/shield|turtle shell|lifebuoy/i, "shield"],
+          [/greaves/i, "legs"],
+          [/shoes|boots|sandals|loafers|batons/i, "boots"],
+          [/helmet|mask|crown|glasses|bucket|ears/i, "helmet"],
+          [/hat$|fedora|bycocket/i, "hat"],
+          [/chest|cloak|shirt/i, "chest"],
+          [
+            /staff|wand|broom|wrath|fates|scepter|torch|lantern|trident|stick/i,
+            "staff",
+          ],
+          [/axe|cleaver|scythe|mace|club|nunchaku/i, "axe"],
+          [/telescope|custom/i, "other"],
+        ];
+        const TINT = [
+          [/gold|gilded|solder|sun /i, "#f2c230", "#b47a10"],
+          [/emerald|forest|earth|terra|bogsteel|goblin/i, "#58b368", "#2a7443"],
+          [/platinum|silver|iron|chainmail/i, "#d8dee6", "#8e9aa9"],
+          [
+            /fire|flame|volcanic|molten|burning|infernal|dracula|vamp|red |santa/i,
+            "#e8663d",
+            "#a02f22",
+          ],
+          [
+            /frost|water|ocean|ice|azurite|blue|tide|mana/i,
+            "#5aa7e0",
+            "#2b62a8",
+          ],
+          [
+            /purpur|purple|wizard|witch|chaos|mind|abyssal|night/i,
+            "#a873d1",
+            "#673a94",
+          ],
+          [/wind|air |falcon/i, "#bfe6e2", "#6fa8a6"],
+          [
+            /crit|deadly|brutal|attack|aggressive|horror/i,
+            "#d9525e",
+            "#8c2438",
+          ],
+          [/copper|wooden|leather|soldier/i, "#c98a52", "#85512a"],
+        ];
+        const kind = (i) =>
+          (KIND.find((k) => k[0].test(i.name)) || [0, "sword"])[1];
+        /* ---------- your own item images ----------
+   Put a PNG in img/items named after the item: "Santa Hat" is santa-hat.png, "Ray's Axe" is rays-axe.png.
+   Any item without an image keeps the icon drawn below. */
+        const slug = (t) =>
+          t
+            .toLowerCase()
+            .replace(/['\u2019]/g, "")
+            .replace(/\+/g, " plus ")
+            .trim()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+        const pics = {},
+          picTag = (k, px) =>
+            `<img class="ico${pics[k].naturalWidth > 128 ? " big" : ""}" src="img/items/${k}.png" width="${px}" height="${px}" alt="">`;
+        function loadPic(el) {
+          const k = el.dataset.pic;
+          if (k in pics) {
+            if (pics[k]) swap(k);
+            return;
+          }
+          pics[k] = null;
+          const m = new Image();
+          m.onload = () => {
+            pics[k] = m;
+            swap(k);
+          };
+          m.src = "img/items/" + k + ".png";
+        }
+        function swap(k) {
+          document
+            .querySelectorAll(`[data-pic="${k}"]`)
+            .forEach((e) => (e.outerHTML = picTag(k, e.getAttribute("width"))));
+        }
+        const seen = new IntersectionObserver((es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              seen.unobserve(e.target);
+              loadPic(e.target);
+            }
+          }),
+        );
+        new MutationObserver((ms) => {
+          for (const m of ms)
+            for (const a of m.addedNodes)
+              if (a.querySelectorAll) {
+                if (a.matches("[data-pic]")) seen.observe(a);
+                a.querySelectorAll("[data-pic]").forEach((e) =>
+                  seen.observe(e),
+                );
+              }
+        }).observe(document.body, { childList: true, subtree: true });
+        function icon(i, px) {
+          const own = i.name === CUSTOM ? "" : slug(i.name);
+          if (pics[own]) return picTag(own, px);
+          const t = TINT.find((t) => t[0].test(i.name)) || [
+              0,
+              "#cfc3b4",
+              "#8b7a68",
+            ],
+            c = { o: "#2a1220", a: t[1], b: t[2], h: "#8a5a32" };
+          let r = "";
+          ART[kind(i)].split("|").forEach((l, y) => {
+            for (let x = 0; x < 12; x++) {
+              const k = l[x];
+              if (!c[k]) continue;
+              let w = 1;
+              while (l[x + w] === k) w++;
+              r += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c[k]}"/>`;
+              x += w - 1;
+            }
+          });
+          return `<svg class="ico" ${own ? `data-pic="${own}"` : ""} viewBox="0 0 12 12" width="${px}" height="${px}" aria-hidden="true">${r}</svg>`;
+        }
+
+        /* ---------- saved state (this browser only) ---------- */
+        let db = {
+          cur: "Gold Chestplate",
+          custom: [
+            ["Attack", 10],
+            ["", ""],
+            ["", ""],
+          ],
+          items: {},
+        };
+        try {
+          const s = JSON.parse(localStorage.getItem(KEY));
+          if (s && s.items) db = Object.assign(db, s);
+        } catch (e) {}
+        const save = () => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(db));
+          } catch (e) {}
+        };
+        function item() {
+          if (db.cur === CUSTOM) {
+            const s = {};
+            db.custom.forEach(([k, v]) => {
+              if (STATS[k] && v > 0) s[k] = Math.min(9999, Math.round(v));
+            });
+            return { name: CUSTOM, stats: s };
+          }
+          return ITEMS.find((i) => i.name === db.cur) || ITEMS[0];
+        }
+        const maxL = (i) => (i.boss ? 5 : 10),
+          names = (i) => Object.keys(i.stats),
+          rates = (i) => names(i).map((k) => STATS[k]);
+        function st() {
+          const i = item(),
+            s =
+              db.items[i.name] ||
+              (db.items[i.name] = {
+                L: maxL(i),
+                shine: false,
+                skip: [],
+                owned: [],
+                done: {},
+                sig: "",
+              });
+          s.L = Math.min(s.L, maxL(i));
+          return s;
+        }
+        function chainOf(i) {
+          const c = solver.makeCtx("game", [], names(i).length);
+          return solver.perfectChain(
+            Object.values(i.stats),
+            rates(i),
+            maxL(i),
+            c,
+          );
+        }
+        const cost = (i, l) => (i.boss ? WB[l] : solver.GOLD[l]),
+          money = (i) => (i.boss ? "WB tokens" : "gold");
+
+        /* ---------- item list and settings ---------- */
+        const statLine = (i) =>
+          names(i)
+            .map((k) => STATS[k].short + " " + i.stats[k])
+            .join(", ");
+        function drawList() {
+          const q = $("find").value.toLowerCase().split(/\s+/).filter(Boolean);
+          const hit = ITEMS.filter((i) => {
+            const t = (
+              i.name +
+              " " +
+              names(i).join(" ") +
+              (i.boss ? " boss weapon" : "")
+            ).toLowerCase();
+            return q.every((w) => t.includes(w));
+          });
+          $("list").innerHTML =
+            hit
+              .map(
+                (i) =>
+                  `<button data-item="${esc(i.name)}" aria-pressed="${i.name === db.cur}">${icon(i, 36)}<span>${esc(i.name)}${i.boss ? " (boss)" : ""}</span><small>${statLine(i)}</small></button>`,
+              )
+              .join("") ||
+            '<p style="padding:12px">No items match. Try a shorter search, or enter the stats by hand.</p>';
+        }
+        let chain;
+        function drawSetup() {
+          const i = item(),
+            s = st(),
+            N = names(i);
+          chain = N.length ? chainOf(i) : null;
+          $("pick").innerHTML =
+            icon(i, 72) +
+            `<div><strong>${esc(i.name)}</strong><p class="mute">${N.length ? "P1: " + statLine(i) : "Add at least one stat"}</p>${chain ? `<p>Perfect P${s.L}: ${N.map((k, x) => STATS[k].short + " " + n(chain[s.L][x])).join(", ")}</p>` : ""}</div>`;
+          $("customBtn").setAttribute("aria-pressed", db.cur === CUSTOM);
+          $("custom").hidden = db.cur !== CUSTOM;
+          let h = "";
+          for (let l = 2; l <= maxL(i); l++)
+            h += `<button data-level="${l}" aria-pressed="${l === s.L}">P${l}</button>`;
+          $("levels").innerHTML = h;
+          s.skip = s.skip.filter((k) => N.includes(k));
+          $("needBox").hidden = N.length < 2;
+          $("need").innerHTML = N.map(
+            (k, x) =>
+              `<label class="check"><input type="checkbox" id="need${x}" data-need="${k}" ${s.skip.includes(k) ? "" : "checked"}>${k}</label>`,
+          ).join("");
+          $("shineBox").hidden = !!s.skip.length;
+          $("plain").setAttribute("aria-pressed", !s.shine);
+          $("shine").setAttribute("aria-pressed", s.shine);
+        }
+        function drawCustom() {
+          $("custom").innerHTML = db.custom
+            .map(
+              ([k, v], x) =>
+                `<div class="cust"><label>Stat ${x + 1}<select id="cs${x}" data-cs="${x}"><option value="">None</option>${Object.keys(
+                  STATS,
+                )
+                  .map(
+                    (q) => `<option ${q === k ? "selected" : ""}>${q}</option>`,
+                  )
+                  .join(
+                    "",
+                  )}</select></label><label>P1 value<input id="cv${x}" data-cv="${x}" type="number" min="1" max="9999" value="${esc(v)}"></label></div>`,
+            )
+            .join("");
+        }
+        function drawOwned() {
+          const i = item(),
+            s = st();
+          $("owned").innerHTML = s.owned
+            .map(
+              (o, x) =>
+                `<div class="own"><label>Level<select id="ol${x}" data-ol="${x}">${Array.from(
+                  { length: maxL(i) - 2 },
+                  (_, k) => k + 2,
+                )
+                  .map(
+                    (l) =>
+                      `<option value="${l}" ${l === o.level ? "selected" : ""}>${l}</option>`,
+                  )
+                  .join("")}</select></label>${names(i)
+                  .map(
+                    (k, y) =>
+                      `<label>${STATS[k].short}<input id="os${x}-${y}" data-os="${x},${y}" type="number" min="1" value="${esc(o.stats[y] ?? "")}"></label>`,
+                  )
+                  .join(
+                    "",
+                  )}<label>How many<input id="oq${x}" data-oq="${x}" type="number" min="1" max="99" value="${esc(o.qty)}"></label><button data-del="${x}">Remove</button></div>`,
+            )
+            .join("");
+        }
+
+        /* ---------- solving, off the main thread ---------- */
+        let worker = null,
+          busy = false,
+          job = 0,
+          timer = 0;
+        const src =
+          "const S=(" +
+          createSolver.toString() +
+          ")();onmessage=e=>{try{const r=S.solve(e.data.req);postMessage({id:e.data.id,r,a:r.plan?S.analyze(r.plan,e.data.req.owned.length):null})}catch(x){postMessage({id:e.data.id,err:String(x)})}}";
+        function send(req, cb) {
+          const id = ++job;
+          if (busy && worker) {
+            worker.terminate();
+            worker = null;
+          }
+          try {
+            worker =
+              worker ||
+              new Worker(
+                URL.createObjectURL(
+                  new Blob([src], { type: "text/javascript" }),
+                ),
+              );
+            busy = true;
+            worker.onmessage = (e) => {
+              if (e.data.id === job) {
+                busy = false;
+                cb(e.data);
+              }
+            };
+            worker.onerror = () => {
+              worker = null;
+              busy = false;
+              local(req, cb);
+            };
+            worker.postMessage({ id, req });
+          } catch (e) {
+            worker = null;
+            busy = false;
+            local(req, cb);
+          }
+        }
+        function local(req, cb) {
+          try {
+            const r = solver.solve(req);
+            cb({
+              r,
+              a: r.plan ? solver.analyze(r.plan, req.owned.length) : null,
+            });
+          } catch (e) {
+            cb({ err: String(e) });
+          }
+        }
+        function say(t) {
+          $("msg").hidden = !t;
+          $("msg").textContent = t || "";
+        }
+        function calc() {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const i = item(),
+              s = st(),
+              N = names(i);
+            save();
+            if (!N.length) {
+              $("out").hidden = true;
+              job++;
+              plan = [];
+              view();
+              return say("Choose a stat and its P1 value to see a plan.");
+            }
+            const good = s.owned
+              .filter(
+                (o) =>
+                  o.level < s.L &&
+                  o.qty > 0 &&
+                  N.every((k, x) => o.stats[x] > 0),
+              )
+              .map((o) => ({
+                level: o.level,
+                qty: Math.min(99, Math.floor(o.qty)),
+                stats: N.map((k, x) =>
+                  Math.min(Math.floor(o.stats[x]), chain[o.level][x]),
+                ),
+              }));
+            const req = {
+              base: Object.values(i.stats),
+              rates: rates(i),
+              level: s.L,
+              maxLevel: s.L,
+              target: N.map((k, x) =>
+                s.skip.includes(k) ? null : chain[s.L][x],
+              ),
+              owned: good,
+              model: "game",
+              shine: s.shine && !s.skip.length,
+            };
+            const slow = setTimeout(
+              () => say("Working out the cheapest plan..."),
+              250,
+            );
+            send(req, (d) => {
+              clearTimeout(slow);
+              if (d.err || !d.r.ok || !d.a) {
+                $("out").hidden = true;
+                plan = [];
+                view();
+                return say(
+                  "No plan found for these settings. Try removing an owned copy or changing the finish.",
+                );
+              }
+              say(
+                d.r.approximate
+                  ? "With this many owned copies the search was cut short, so a slightly cheaper plan may exist."
+                  : "",
+              );
+              show(i, s, req, d);
+            });
+          }, 120);
+        }
+
+        /* ---------- results ---------- */
+        let plan = [];
+        function slot(i, node, l) {
+          const N = names(i),
+            perfect = node.s.every((v, x) => v === chain[node.L][x]),
+            own = node.k === 1,
+            base = node.k === 0;
+          const cls = own
+              ? "owned"
+              : base
+                ? ""
+                : perfect
+                  ? "perfect"
+                  : "partial",
+            word = own
+              ? "you own"
+              : base
+                ? "base item"
+                : perfect
+                  ? "perfect"
+                  : "not perfect";
+          return `<div class="slot ${cls}"><div class="box">${icon(i, 42)}<b>${perfect ? "P" : "L"}${node.L}</b></div><em>${word}</em>${N.map((k, x) => `<p>${STATS[k].short} ${n(node.s[x])}</p>`).join("")}</div>`;
+        }
+        function show(i, s, req, { r, a }) {
+          plan = a.steps.slice().sort((x, y) => x.L - y.L);
+          const sig = JSON.stringify([
+            req.base,
+            req.level,
+            req.target,
+            req.owned,
+            req.shine,
+          ]);
+          if (s.sig !== sig) {
+            s.sig = sig;
+            s.done = {};
+            s.step = 0;
+          }
+          save();
+          const paid = plan.reduce((t, p) => t + p.count * cost(i, p.L), 0),
+            std = r.standard,
+            less = std - a.p1,
+            used = a.ownedUse.reduce((t, x) => t + x, 0);
+          $("sum").innerHTML = [
+            [
+              n(a.p1),
+              a.p1 === 1 ? "base (P1) item needed" : "base (P1) items needed",
+            ],
+            [
+              less > 0 ? Math.round((less / std) * 100) + "% fewer" : "Same",
+              "than " + n(std) + " by only merging perfect pairs",
+            ],
+            [n(paid), money(i) + " for one try of each refine"],
+            [
+              n(a.refines),
+              "refines" + (used ? `, using ${used} of your copies` : ""),
+            ],
+          ]
+            .map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`)
+            .join("");
+          $("ladNote").textContent =
+            "Each bar is the cheapest plan as a share of only merging perfect pairs." +
+            (req.owned.length ? " Your owned copies are used." : "");
+          $("ladder").innerHTML = r.ladder
+            .filter((l) => l.level <= s.L && l.cost != null)
+            .map(
+              (l) =>
+                `<div class="lad"><b style="font-weight:400">P${l.level}</b><div><i style="width:${Math.min(100, (l.cost / l.standard) * 100)}%"></i></div><span>${n(l.cost)} instead of ${n(l.standard)}</span></div>`,
+            )
+            .join("");
+          $("out").hidden = false;
+          view();
+        }
+
+        /* ---------- one step at a time ---------- */
+        const got = (s, x) => Math.min(plan[x].count, s.done[x] || 0),
+          sum = (f) => plan.reduce((t, p, x) => t + f(p, x), 0);
+        /* s.step is the step on screen; plan.length means finished. Without one, start at the first step that is not done. */
+        function at(s) {
+          if (!(s.step >= 0)) {
+            const x = plan.findIndex((p, y) => got(s, y) < p.count);
+            s.step = x < 0 ? plan.length : x;
+          }
+          return Math.min(s.step, plan.length);
+        }
+        const open = () =>
+          location.hash === "#refining" && plan.length > 0 && !$("out").hidden;
+        function view() {
+          const on = open();
+          $("planner").hidden = on;
+          $("guide").hidden = !on;
+          on ? drawStep() : drawStart();
+        }
+        function drawStart() {
+          if (!plan.length) return;
+          const s = st(),
+            x = at(s),
+            d = sum((p, y) => got(s, y)),
+            t = sum((p) => p.count);
+          $("startHead").textContent =
+            plan.length === 1 ? "1 step" : plan.length + " steps";
+          $("prog").textContent = `${n(d)} of ${n(t)} refines done`;
+          $("start").textContent =
+            x >= plan.length
+              ? "See finished item"
+              : x || d
+                ? `Continue at step ${x + 1}`
+                : "Start refining";
+          $("reset").hidden = !d && !x;
+        }
+        const FB =
+          '<button data-fb class="fbs">Something wrong? Send feedback</button>';
+        function drawStep() {
+          const i = item(),
+            s = st(),
+            x = at(s),
+            p = plan[x],
+            t = sum((p) => p.count),
+            d = sum((p, y) => got(s, y));
+          const top = `<div class="gtop"><button data-go="back">Go back to calculator</button><span>${n(d)} of ${n(t)} refines done</span></div><h2 id="where" tabindex="-1">${esc(i.name)}: ${p ? `step ${x + 1} of ${plan.length}` : "finished"}</h2><div class="track" aria-hidden="true"><i style="width:${(d / t) * 100}%"></i></div>`;
+          if (!p) {
+            const last = plan[plan.length - 1].result;
+            $("guide").innerHTML =
+              top +
+              `<div class="panel fin">${icon(i, 120)}<h3>Your ${last.s.every((v, y) => v === chain[last.L][y]) ? "P" : "level "}${last.L} ${esc(i.name)} is ready</h3><p>${names(
+                i,
+              )
+                .map((k, y) => STATS[k].short + " " + n(last.s[y]))
+                .join(
+                  ", ",
+                )}</p></div><div class="nav"><button data-go="prev">Previous step</button><button data-go="back" class="go">Done</button></div>${FB}`;
+            return;
+          }
+          const c = got(s, x);
+          $("guide").innerHTML =
+            top +
+            `<article class="panel step"><header><div><h3>${title(p)}</h3>${recipe(x)}</div><span>${p.count === 1 ? "once" : n(p.count) + " times"}</span></header><div class="bench">${slot(i, p.base)}<i>+</i>${slot(i, p.mat)}<i>=</i>${slot(i, p.result)}</div>${shimmer(i, p, x === plan.length - 1)}<div class="foot"><span>${solver.SUCCESS[p.L]}% chance<br>${n(cost(i, p.L))} ${money(i)} each</span><div class="count"><button data-dec="${x}" aria-label="One fewer done" ${c ? "" : "disabled"}>−</button><output>${c} of ${p.count}</output><button data-inc="${x}" aria-label="One more done" ${c < p.count ? "" : "disabled"}>+</button></div></div></article><div class="nav"><button data-go="prev" ${x ? "" : "disabled"}>Previous step</button><button data-go="next" class="go">${x === plan.length - 1 ? "Finish" : "Next step"}</button></div>${FB}`;
+        }
+        /* Steps that share a name (two different "Refine to level 7") are numbered so they are easy to tell apart. */
+        const perfectAt = (L, v) => v.every((q, y) => q === chain[L][y]),
+          title = (p) =>
+            "Refine to " + (perfectAt(p.L, p.result.s) ? "P" : "level ") + p.L;
+        function recipe(x) {
+          const same = plan
+            .map((p, y) => y)
+            .filter((y) => title(plan[y]) === title(plan[x]));
+          return same.length > 1
+            ? `<small>Recipe ${same.indexOf(x) + 1} of ${same.length}</small>`
+            : "";
+        }
+        /* Perfect stats can come from rounding up. The solver then expects the item not to shine in the game. */
+        let shimKey = "",
+          shimCtx = null;
+        function dull(i, p) {
+          if (!perfectAt(p.L, p.result.s)) return false;
+          const k = JSON.stringify([i.stats, maxL(i)]);
+          if (k !== shimKey) {
+            shimKey = k;
+            shimCtx = solver.makeCtx("game", [], names(i).length);
+            solver.perfectChain(
+              Object.values(i.stats),
+              rates(i),
+              maxL(i),
+              shimCtx,
+            );
+          }
+          return !solver.shines(p.base.s, p.mat.s, rates(i), shimCtx, p.L);
+        }
+        function shimmer(i, p, last) {
+          const from = [p.base, p.mat]
+              .filter(
+                (q) =>
+                  q.k === 2 &&
+                  plan.some(
+                    (z) =>
+                      z.L === q.L &&
+                      String(z.result.s) === String(q.s) &&
+                      dull(i, z),
+                  ),
+              )
+              .map((q) => q.L),
+            end = dull(i, p);
+          const all = [...new Set([...from, ...(end ? [p.L] : [])])]
+            .sort((x, y) => x - y)
+            .map((l) => "P" + l);
+          if (!all.length) return "";
+          return `<p class="shim">The ${all.join(" and ")} here ${all.length > 1 ? "are" : "is"} perfect but might not shine. That is fine: go by the stats.${end && last ? " If you want the finished item to shine, go back and choose Perfect and shining." : ""}</p>`;
+        }
+        function move(to) {
+          const s = st(),
+            x = at(s);
+          if (to === "next") {
+            s.done[x] = plan[x].count;
+            s.step = x + 1;
+          } else s.step = Math.max(0, x - 1);
+          save();
+          drawStep();
+          $("where").focus({ preventScroll: true });
+        }
+        addEventListener("hashchange", () => {
+          view();
+          scrollTo(0, 0);
+          if (open()) $("where").focus({ preventScroll: true });
+        });
+
+        /* ---------- feedback ---------- */
+        function about() {
+          const i = item(),
+            s = st(),
+            N = names(i),
+            x = at(s),
+            p = open() && plan[x],
+            say = (q) =>
+              `level ${q.L} (${N.map((k, y) => STATS[k].short + " " + q.s[y]).join(", ")})`;
+          return [
+            `${i.name}${N.length ? " (" + statLine(i) + ")" : ""} to P${s.L}, ${s.shine && !s.skip.length ? "perfect and shining" : "perfect stats"}${s.skip.length ? ", not needed perfect: " + s.skip.join(", ") : ""}`,
+            s.owned.length
+              ? "owned copies: " +
+                s.owned
+                  .map(
+                    (o) =>
+                      `${o.qty} at level ${o.level} [${o.stats.join(", ")}]`,
+                  )
+                  .join("; ")
+              : "",
+            p
+              ? `Step ${x + 1} of ${plan.length}: ${say(p.base)} + ${say(p.mat)} = ${say(p.result)}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(". ");
+        }
+        function fbError(t) {
+          $("fbErr").hidden = !t;
+          $("fbErr").textContent = t || "";
+        }
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          if ("fbclose" in b.dataset) $("fb").close();
+          if ("fb" in b.dataset) {
+            $("fbForm").hidden = false;
+            $("fbDone").hidden = true;
+            fbError("");
+            $("fbInfo").textContent = about() + ".";
+            $("fb").showModal();
+            $("fbText").focus();
+          }
+        });
+        $("fbForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const text = $("fbText").value.trim();
+          if (!text) {
+            fbError("Write a few words first.");
+            return $("fbText").focus();
+          }
+          if (!FEEDBACK_KEY)
+            return fbError(
+              "Feedback is not set up on this page yet, so this was not sent.",
+            );
+          const f = new FormData();
+          Object.entries({
+            access_key: FEEDBACK_KEY,
+            subject: "Refine calculator feedback: " + item().name,
+            from_name: "Odyssey Station",
+            message: text,
+            discord: $("fbWho").value.trim() || "not given",
+            details: $("fbInfo").textContent,
+            version: "v2.5",
+          }).forEach(([k, v]) => f.append(k, v));
+          fbError("");
+          $("fbSend").disabled = true;
+          $("fbSend").textContent = "Sending...";
+          try {
+            const r = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { Accept: "application/json" },
+                body: f,
+              }),
+              d = await r.json();
+            if (!r.ok || !d.success) throw 0;
+            $("fbText").value = "";
+            $("fbForm").hidden = true;
+            $("fbDone").hidden = false;
+            $("fbDone").querySelector("h2").focus();
+          } catch (x) {
+            fbError(
+              "That did not send. Your message is still here, so please try again in a minute.",
+            );
+          }
+          $("fbSend").disabled = false;
+          $("fbSend").textContent = "Send feedback";
+        });
+
+        /* ---------- events ---------- */
+        const all = () => {
+          drawSetup();
+          drawOwned();
+          calc();
+        };
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const d = b.dataset,
+            s = st();
+          if (d.item) {
+            db.cur = d.item;
+            document
+              .querySelectorAll("#list button")
+              .forEach((x) => x.setAttribute("aria-pressed", x === b));
+            all();
+          } else if (b.id === "customBtn") {
+            db.cur = CUSTOM;
+            drawList();
+            drawCustom();
+            all();
+          } else if (d.level) {
+            s.L = +d.level;
+            drawSetup();
+            calc();
+            document.querySelector(`[data-level="${d.level}"]`).focus();
+          } else if (b.id === "plain" || b.id === "shine") {
+            s.shine = b.id === "shine";
+            drawSetup();
+            calc();
+          } else if (b.id === "addOwned" && chain) {
+            const l = Math.min(s.L - 1, Math.max(2, s.L - 2));
+            s.owned.push({
+              level: Math.max(2, l),
+              qty: 1,
+              stats: chain[Math.max(2, l)].slice(),
+            });
+            drawOwned();
+            calc();
+          } else if (d.del) {
+            s.owned.splice(+d.del, 1);
+            drawOwned();
+            calc();
+          } else if (d.inc || d.dec) {
+            const x = +(d.inc || d.dec),
+              c = Math.min(
+                plan[x].count,
+                Math.max(0, (s.done[x] || 0) + (d.inc ? 1 : -1)),
+              );
+            s.done[x] = c;
+            save();
+            drawStep();
+            const q = document.querySelector(
+              `[data-${d.inc ? "inc" : "dec"}="${x}"]`,
+            );
+            (q.disabled ? $("where") : q).focus({ preventScroll: true });
+          } else if (d.go === "back") location.hash = "calculator";
+          else if (d.go) move(d.go);
+          else if (b.id === "start") location.hash = "refining";
+          else if (b.id === "reset") {
+            s.done = {};
+            s.step = 0;
+            save();
+            drawStart();
+          }
+        });
+        document.addEventListener("input", (e) => {
+          const t = e.target,
+            d = t.dataset,
+            s = st();
+          if (t.id === "find") return drawList();
+          if (d.cs || d.cv) {
+            const x = +(d.cs || d.cv);
+            if (d.cs) {
+              if (
+                t.value &&
+                db.custom.some((c, y) => y !== x && c[0] === t.value)
+              ) {
+                t.value = db.custom[x][0];
+                return;
+              }
+              db.custom[x][0] = t.value;
+            } else db.custom[x][1] = t.value === "" ? "" : +t.value;
+            const o = db.items[CUSTOM];
+            if (d.cs && o) o.owned = [];
+            all();
+          } else if (d.need) {
+            s.skip = s.skip.filter((k) => k !== d.need);
+            if (!t.checked) {
+              if (s.skip.length + 1 >= names(item()).length) {
+                t.checked = true;
+                return;
+              }
+              s.skip.push(d.need);
+            }
+            drawSetup();
+            $(t.id)?.focus();
+            calc();
+          } else if (d.ol) {
+            const o = s.owned[+d.ol];
+            o.level = +t.value;
+            o.stats = chain[o.level].slice();
+            drawOwned();
+            $(t.id)?.focus();
+            calc();
+          } else if (d.os) {
+            const [x, y] = d.os.split(",");
+            s.owned[x].stats[y] = +t.value;
+            calc();
+          } else if (d.oq) {
+            s.owned[+d.oq].qty = +t.value;
+            calc();
+          }
+        });
+        drawList();
+        drawCustom();
+        all();
+      }
+    </script>
+  </body>
+</html>
