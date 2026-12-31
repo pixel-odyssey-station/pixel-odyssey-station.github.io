@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Refine calculator</title>
+    <title>New Refinement Calculator</title>
     <meta
       name="claude:search"
       content="A refining planner for the game Pixel Odyssey, made for the fan site Odyssey Station. Pick an item and a target level, add refined copies you own, and it finds the cheapest refines, then walks through them one step at a time with a counter, a next step button and saved progress. Tan and cream retro pixel look with a game-style refine card."
@@ -827,8 +827,9 @@
         <div class="row"><button data-fbclose class="go">Close</button></div>
       </div>
     </dialog>
-    <script src="refine-data-v2.5.js"></script>
-    <script src="refine-solver-v2.5.js"></script>
+    <script src="../station.js"></script>
+    <script src="refine-data-v2.6.js"></script>
+    <script src="refine-solver-v2.6.js"></script>
     <script>
       {
         /* ===== Feedback email =====
@@ -1513,6 +1514,48 @@
             $("fbText").focus();
           }
         });
+        /* Feedback goes to the admin page. If that can't be reached, it goes to email instead. */
+        async function toStation(message, discord, details) {
+          if (!window.STATION_URL) return {};
+          try {
+            const r = await fetch(window.STATION_URL + "/feedback", {
+              method: "POST",
+              body: JSON.stringify({
+                message,
+                discord,
+                details,
+                version: "v2.6",
+              }),
+              signal: AbortSignal.timeout(15000),
+            });
+            const d = await r.json();
+            return r.status < 500 && d.error
+              ? { error: d.error }
+              : { ok: r.ok };
+          } catch (e) {
+            return {};
+          }
+        }
+        async function toEmail(message, discord, details) {
+          if (!FEEDBACK_KEY) throw 0;
+          const f = new FormData();
+          Object.entries({
+            access_key: FEEDBACK_KEY,
+            subject: "Refine calculator feedback: " + item().name,
+            from_name: "Odyssey Station",
+            message,
+            discord: discord || "not given",
+            details,
+            version: "v2.6",
+          }).forEach(([k, v]) => f.append(k, v));
+          const r = await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { Accept: "application/json" },
+              body: f,
+            }),
+            d = await r.json();
+          if (!r.ok || !d.success) throw 0;
+        }
         $("fbForm").addEventListener("submit", async (e) => {
           e.preventDefault();
           const text = $("fbText").value.trim();
@@ -1520,38 +1563,23 @@
             fbError("Write a few words first.");
             return $("fbText").focus();
           }
-          if (!FEEDBACK_KEY)
-            return fbError(
-              "Feedback is not set up on this page yet, so this was not sent.",
-            );
-          const f = new FormData();
-          Object.entries({
-            access_key: FEEDBACK_KEY,
-            subject: "Refine calculator feedback: " + item().name,
-            from_name: "Odyssey Station",
-            message: text,
-            discord: $("fbWho").value.trim() || "not given",
-            details: $("fbInfo").textContent,
-            version: "v2.5",
-          }).forEach(([k, v]) => f.append(k, v));
+          const info = $("fbInfo").textContent,
+            who = $("fbWho").value.trim();
           fbError("");
           $("fbSend").disabled = true;
           $("fbSend").textContent = "Sending...";
           try {
-            const r = await fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                headers: { Accept: "application/json" },
-                body: f,
-              }),
-              d = await r.json();
-            if (!r.ok || !d.success) throw 0;
+            const sent = await toStation(text, who, info);
+            if (sent.error) throw sent;
+            if (!sent.ok) await toEmail(text, who, info);
             $("fbText").value = "";
             $("fbForm").hidden = true;
             $("fbDone").hidden = false;
             $("fbDone").querySelector("h2").focus();
           } catch (x) {
             fbError(
-              "That did not send. Your message is still here, so please try again in a minute.",
+              x.error ||
+                "That did not send. Your message is still here, so please try again in a minute.",
             );
           }
           $("fbSend").disabled = false;
