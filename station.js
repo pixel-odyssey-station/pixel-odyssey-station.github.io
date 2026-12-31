@@ -1,7 +1,7 @@
 /* Connects Odyssey Station to its backend. Every page loads this file. */
 
 /* ===== Paste your backend address between the quotes ===== */
-window.STATION_URL = "odyssey-station.glideofiron.workers.dev";
+window.STATION_URL = "https://odyssey-station.glideofiron.workers.dev";
 
 /* Counts who is on the website. Sends a random ID and the page's title, nothing else. */
 (() => {
@@ -10,6 +10,8 @@ window.STATION_URL = "odyssey-station.glideofiron.workers.dev";
     "",
   ));
   if (!url) return;
+  if (!url.startsWith("https://"))
+    return console.error("station.js: the address must start with https://");
   let id;
   try {
     id = localStorage.getItem("station-visitor");
